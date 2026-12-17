@@ -16,6 +16,7 @@ const GENERATED_PAGES = ['index', 'summary', 'about', 'cv', 'projects', 'links']
 function loadData(name) {
     const context = { window: {} };
     vm.createContext(context);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', 'common.js'), 'utf8'), context);
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', `${name}.js`), 'utf8'), context);
     return context.window;
 }
@@ -180,7 +181,8 @@ test('generator: committed pages are up to date and filter buttons match the cat
         const seo = require(path.join(dir, 'data', 'seo-config.js'));
         const sitemap = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8');
         const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]).sort();
-        const expected = GENERATED_PAGES.map(page => (page === 'index' ? seo.baseUrl : `${seo.baseUrl}${page}.html`)).sort();
+        const expected = GENERATED_PAGES.filter(page => page !== 'links' ||
+            !fs.readFileSync(path.join(dir, 'links.html'), 'utf8').includes('http-equiv="refresh"')).map(page => (page === 'index' ? seo.baseUrl : `${seo.baseUrl}${page}.html`)).sort();
         assert.deepEqual(locs, expected, 'sitemap.xml must list every page under baseUrl');
         assert.equal(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').replace(/<lastmod>[^<]*<\/lastmod>/g, ''),
             sitemap.replace(/<lastmod>[^<]*<\/lastmod>/g, ''), 'sitemap.xml is stale (ignoring lastmod)');
@@ -259,4 +261,63 @@ test('.gitattributes keeps data and colors, and lets template code sync', () => 
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
+});
+
+test('menu and Summary follow one Links href, including HTTPS queries', () => {
+    const dir = scratchCopy();
+    try {
+        const file = path.join(dir, 'data/common.js');
+        const original = fs.readFileSync(file, 'utf8');
+        // Simulate a renamed label and reordered menu, including older data without IDs.
+        const configure = href => fs.writeFileSync(file, original + `
+            window.commonData.navigation = [
+                { id: 'links', name: 'リンク集', href: ${JSON.stringify(href)} },
+                { name: 'Summary', href: 'summary.html' }
+            ];`);
+        for (const href of ['https://links.example.com/?a=1&b=2', 'links.html']) {
+            configure(href);
+            generate(dir);
+            const external = href.startsWith('https:');
+            for (const page of GENERATED_PAGES) {
+                const html = fs.readFileSync(path.join(dir, page + '.html'), 'utf8');
+                if (page === 'links' && external) {
+                    assert.ok(html.includes(`http-equiv="refresh" content="0; url=${escapeHtml(href)}"`));
+                    assert.ok(html.includes(`rel="canonical" href="${escapeHtml(href)}"`));
+                } else {
+                    assert.ok(html.includes(`href="${escapeHtml(href)}" class="nav-link hover-lift">リンク集</a>`));
+                }
+            }
+            assert.equal(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').includes('/links.html</loc>'), !external);
+            const ctx = loadPageScript('ja');
+            vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
+            assert.equal(ctx.navHref('Links'), escapeHtml(href));
+            assert.equal(ctx.navHref('Summary'), 'summary.html');
+        }
+        configure('javascript:alert(1)');
+        assert.throws(() => generate(dir), /Invalid navigation href/);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('contact addresses follow profile.email', () => {
+    const ctx = vm.createContext({ window: {} });
+    const load = name => vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', name + '.js'), 'utf8'), ctx);
+    load('common');
+    const shared = Object.hasOwn(ctx.window.commonData.profile, 'email');
+    const email = 'contact@example.com';
+    if (shared) ctx.window.commonData.profile.email = email;
+    for (const name of ['home', 'links', 'summary']) load(name);
+    const { homeData, linksData, summaryData } = ctx.window;
+    if (!shared) {
+        // Existing forks keep all their own data files, including independent contact settings.
+        assert.ok(!JSON.stringify([homeData, linksData, summaryData]).includes('mailto:undefined'));
+        return;
+    }
+    const url = 'mailto:' + email;
+    assert.equal(homeData.hero.cta.contact.url, url);
+    assert.equal(summaryData.socialLinks.find(item => item.url === url).username, email);
+    const contact = linksData.contact.find(item => item.url === url);
+    assert.equal(contact.title.ja, email);
+    assert.equal(contact.title.en, email);
 });

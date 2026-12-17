@@ -11,10 +11,10 @@ window.linksData = {
         },
         {
             title: {
-                en: 'hello@rayrepo.com',
-                ja: 'hello@rayrepo.com',
+                en: window.commonData.profile.email,
+                ja: window.commonData.profile.email,
             },
-            url: 'mailto:hello@rayrepo.com',
+            url: 'mailto:' + window.commonData.profile.email,
             icon: 'fas fa-paper-plane',
         },
     ],

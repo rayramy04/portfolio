@@ -32,7 +32,7 @@ window.homeData = {
             contact: {
                 en: 'Contact / Work Inquiries',
                 ja: 'お問い合わせ・お仕事のご相談',
-                url: 'mailto:hello@rayrepo.com',
+                url: 'mailto:' + window.commonData.profile.email,
             },
         },
     },

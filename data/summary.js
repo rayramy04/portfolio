@@ -214,8 +214,8 @@ window.summaryData = {
         },
         {
             name: 'Contact',
-            url: 'mailto:hello@rayrepo.com',
-            username: 'hello@rayrepo.com',
+            url: 'mailto:' + window.commonData.profile.email,
+            username: window.commonData.profile.email,
             title: {
                 en: 'Contact / Work Inquiries',
                 ja: 'お問い合わせ・お仕事のご相談',

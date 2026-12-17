@@ -15,6 +15,7 @@ window.commonData = {
     // Basic profile info displayed in headers/footers
     profile: {
         name: 'Ray',
+        email: 'hello@rayrepo.com',
         title: {
             en: 'Computer Science & Data Science Student',
             ja: 'コンピュータサイエンス・データサイエンス学生',
@@ -76,36 +77,42 @@ window.commonData = {
             icon: 'fas fa-home',
         },
     ],
-    // Main site navigation menu - order determines display order
+    // Keep ids stable when renaming or reordering menu items.
     navigation: [
         {
+            id: 'home',
             name: 'Home', // Display text in navigation
             href: 'index.html', // Page file path
             icon: 'fas fa-home', // FontAwesome icon for mobile/visual nav
         },
         {
+            id: 'summary',
             name: 'Summary',
             href: 'summary.html',
             icon: 'fas fa-file-alt',
         },
         {
+            id: 'about',
             name: 'About',
             href: 'about.html',
             icon: 'fas fa-user',
         },
         {
+            id: 'cv',
             name: 'CV',
             href: 'cv.html',
             icon: 'fas fa-file-alt',
         },
         {
+            id: 'projects',
             name: 'Projects',
             href: 'projects.html',
             icon: 'fas fa-briefcase',
         },
         {
+            id: 'links',
             name: 'Links',
-            href: 'links.html',
+            href: 'https://links.rayrepo.com/',
             icon: 'fas fa-link',
         },
     ],

@@ -79,21 +79,15 @@ function generateMetaTags(pageName, pageConfig) {
 `;
 }
 
-// ==========================================
-// PROJECT FILTER BUTTONS
-// ==========================================
-// Keeps the static filter buttons in projects.html in sync with
-// window.projectCategories (data/projects.js), so crawlers and
-// no-JS visitors see the same categories as everyone else.
-function loadProjectCategories() {
+// The data files expose their settings on window in the browser.
+function loadBrowserData(file, globals = {}) {
     const previousWindow = global.window;
-    global.window = {};
+    global.window = { ...globals };
     try {
-        const dataPath = require.resolve('./data/projects.js');
+        const dataPath = require.resolve(file);
         delete require.cache[dataPath];
         require(dataPath);
-        const categories = global.window.projectCategories;
-        return Array.isArray(categories) ? categories : null;
+        return global.window;
     } finally {
         if (previousWindow === undefined) {
             delete global.window;
@@ -111,9 +105,28 @@ function escapeHtml(text) {
         .replace(/"/g, '&quot;');
 }
 
+const { commonData } = loadBrowserData('./data/common.js');
+const { navigation } = commonData;
+const linksEntry = navigation.find(item => (item.id ?? item.name.toLowerCase()) === 'links');
+const linksURL = new URL(linksEntry?.href ?? 'links.html', seoConfig.baseUrl);
+const externalLinks = linksURL.origin !== new URL(seoConfig.baseUrl).origin;
+const menu = navigation.map(({ name, href }) => {
+    const url = new URL(href, seoConfig.baseUrl);
+    if (!href.trim() || /[\s"<>\\]/.test(href) || href.startsWith('//') || url.protocol !== 'https:' || url.username || url.password) {
+        throw new Error(`Invalid navigation href for ${name}: use a relative path or HTTPS URL`);
+    }
+    return `<a href="${escapeHtml(href)}" class="nav-link hover-lift">${escapeHtml(name)}</a>`;
+}).join('\n                ');
+
+// ==========================================
+// PROJECT FILTER BUTTONS
+// ==========================================
+// Keeps the static filter buttons in projects.html in sync with
+// window.projectCategories (data/projects.js), so crawlers and
+// no-JS visitors see the same categories as everyone else.
 function renderProjectFilters(content) {
-    const categories = loadProjectCategories();
-    if (categories === null) {
+    const categories = loadBrowserData('./data/projects.js', { commonData }).projectCategories;
+    if (!Array.isArray(categories)) {
         console.warn('⚠ window.projectCategories not found in data/projects.js; filter buttons left unchanged');
         return content;
     }
@@ -143,6 +156,25 @@ function generatePage(pageName) {
         return;
     }
 
+    // Static Pages cannot issue a server-side redirect for a single HTML file.
+    if (pageName === 'links' && externalLinks) {
+        const target = escapeHtml(linksURL.href);
+        const redirect = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Links</title>
+    <link rel="canonical" href="${target}">
+    <meta http-equiv="refresh" content="0; url=${target}">
+</head>
+<body><a href="${target}">Links</a></body>
+</html>
+`;
+        fs.writeFileSync(path.join(__dirname, 'links.html'), redirect);
+        return;
+    }
+
     // Read template and content
     const templatePath = path.join(__dirname, 'template-base.html');
     const contentPath = path.join(__dirname, 'content', `${pageName}-content.html`);
@@ -166,6 +198,8 @@ function generatePage(pageName) {
     template = template.replaceAll('{{ADDITIONAL_HEAD}}', metaTags);
     template = template.replaceAll('{{MAIN_CONTENT}}', content);
     template = template.replaceAll('{{SCRIPTS}}', pageScripts[pageName]);
+
+    template = template.replace('{{NAVIGATION}}', () => menu);
 
     // Write generated page
     const outputPath = path.join(__dirname, `${pageName}.html`);
@@ -194,6 +228,7 @@ function generateSitemap() {
 `;
 
     pages.forEach(page => {
+        if (page.name === 'links' && externalLinks) return;
         const url = page.name === 'index'
             ? seoConfig.baseUrl
             : `${seoConfig.baseUrl}${page.name}.html`;

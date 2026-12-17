@@ -20,10 +20,12 @@ const EMPTY_STATE_CONFIG = {
     icon: 'fas fa-inbox'
 };
 
-const RESUME_FILES = {
-    JA: 'resume/resume-ja.pdf',
-    EN: 'resume/resume-en.pdf'
-};
+// Reuse the same destinations as the generated menu, including external Links.
+function navHref(name) {
+    const entry = window.commonData.navigation.find(item => (item.id ?? item.name.toLowerCase()) === name.toLowerCase());
+    const href = entry?.href ?? name.toLowerCase() + '.html';
+    return href.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+}
 
 // ===== LANGUAGE SYSTEM =====
 let resolvedLang = null;
@@ -215,10 +217,10 @@ async function initHome() {
     }
     if (heroCta && cta) {
         heroCta.innerHTML = `
-            <a href="summary.html" class="btn btn-primary hover-lift">
+            <a href="${navHref('Summary')}" class="btn btn-primary hover-lift">
                 <i class="fas fa-list-ul"></i> ${getText(cta.summary)}
             </a>
-            <a href="projects.html" class="btn btn-primary hover-lift">
+            <a href="${navHref('Projects')}" class="btn btn-primary hover-lift">
                 <i class="fas fa-briefcase"></i> ${getText(cta.projects)}
             </a>
             ${cta.contact ? `<a href="${cta.contact.url}" class="btn btn-primary hover-lift" target="_blank" rel="noopener noreferrer">
@@ -761,7 +763,7 @@ async function initSummary() {
             socialLinksList.innerHTML = `
                 <li>
                     <i class="fas fa-link"></i>
-                    <a href="links.html">${getText(summaryData.linksPage)}</a>
+                    <a href="${navHref('Links')}">${getText(summaryData.linksPage)}</a>
                 </li>`;
         } else {
             socialLinksList.innerHTML = summaryData.socialLinks.map(link => `
@@ -782,10 +784,10 @@ async function initSummary() {
                 <p><strong data-i18n-key="cta.title">${getText(summaryData.cta.title)}</strong></p>
                 <p data-i18n-key="cta.description">${getText(summaryData.cta.description)}</p>
                 <div class="btn-group">
-                    <a href="cv.html" class="btn btn-primary hover-lift">
+                    <a href="${navHref('CV')}" class="btn btn-primary hover-lift">
                         <i class="fas fa-file-alt"></i> <span data-i18n-key="cta.cvButton">${getText(summaryData.cta.cvButton)}</span>
                     </a>
-                    <a href="projects.html" class="btn btn-primary hover-lift">
+                    <a href="${navHref('Projects')}" class="btn btn-primary hover-lift">
                         <i class="fas fa-briefcase"></i> <span data-i18n-key="cta.projectsButton">${getText(summaryData.cta.projectsButton)}</span>
                     </a>
                 </div>
@@ -847,8 +849,8 @@ async function initResumeButtons(suffix = '') {
     if (!container || !window.commonData?.resumeButtons) return;
 
     const [jaExists, enExists] = await Promise.all([
-        checkFileExists(RESUME_FILES.JA),
-        checkFileExists(RESUME_FILES.EN)
+        btnJA?.getAttribute('href') && checkFileExists(btnJA.href),
+        btnEN?.getAttribute('href') && checkFileExists(btnEN.href)
     ]);
 
     let hasVisibleButton = false;

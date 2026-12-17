@@ -61,7 +61,7 @@ git add . && git commit -m "Update portfolio content" && git push
 | File | Purpose |
 |------|---------|
 | `data/seo-config.js` | Name, URLs, meta descriptions |
-| `data/common.js` | Language settings, social links |
+| `data/common.js` | Language, navigation, social links, contact email (profile.email) |
 | `data/about.js` | Personal story and values |
 | `data/summary.js` | Quick overview/summary page content |
 | `data/cv.js` | Work experience, skills, achievements |
@@ -98,6 +98,12 @@ Edit `css/palette.css`:
   --color-primary-dark: #047857;
 }
 ```
+
+### Change shared links
+
+In `data/common.js`, change the `href` of the navigation item with `id: 'links'`. You can rename its label. Use `links.html` for the built-in page or an external HTTPS URL for a separate site. Run `node generate-pages.js` to update the menu, Summary and the LinkCard demo. External mode turns `links.html` into a redirect and omits it from the sitemap. Switching back restores both. Older forks without IDs can keep the original English labels.
+
+Set `profile.email` once for Home, Summary and Links. The CV checks the PDF paths on its download buttons in `content/cv-content.html`.
 
 ### Set Default Language
 
