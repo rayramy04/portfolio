@@ -4,6 +4,11 @@ on:
   # プッシュ時にトリガー
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'README.ja.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
   
   # 手動実行も可能
   workflow_dispatch:
@@ -107,45 +112,23 @@ jobs:
           node --test tests/*.test.js
           bash tests/sync-template.test.sh
 
-      - name: Run page generation test
+      - name: Generate pages for deployment
         run: |
           echo "Testing page generation..."
-          node generate-pages.js
+          node generate-pages.js --pages
           echo "✓ Page generation successful"
 
       - name: Verify critical files exist
         run: |
           echo "Verifying critical files..."
           for file in index.html about.html cv.html projects.html links.html; do
-            if [ ! -f "$file" ]; then
+            if [ ! -f "_site/$file" ]; then
               echo "Error: Required file $file not found"
               exit 1
             fi
             echo "✓ $file exists"
           done
           echo "✓ All critical files verified"
-
-  # ビルドとデプロイを統合
-  deploy:
-    needs: check
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-
-      - name: Generate pages
-        run: |
-          echo "Generating pages for deployment..."
-          node generate-pages.js --pages
-          echo "✓ Pages generated"
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -155,6 +138,13 @@ jobs:
         with:
           path: '_site'
 
+  deploy:
+    needs: check
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
