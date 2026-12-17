@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <base href="../">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="日本の高校を卒業後、マレーシアのモナッシュ大学に進学したRayの自己紹介です。AI・データサイエンスを学ぶきっかけになった高校時代の研究や、強み、これまでの歩みを紹介しています。">
+    <meta name="keywords" content="Ray, about, computer science, data science, Monash University Malaysia, AI research, international student">
+    <meta name="author" content="Ray">
+    <title>自己紹介 - Rayのポートフォリオ</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="data/seo-config.js"></script>
+        <link rel="canonical" href="https://rayrepo.com/ja/about.html">
+    <link rel="alternate" hreflang="en" href="https://rayrepo.com/about.html">
+    <link rel="alternate" hreflang="ja" href="https://rayrepo.com/ja/about.html">
+    <link rel="alternate" hreflang="x-default" href="https://rayrepo.com/about.html">
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:url" content="https://rayrepo.com/ja/about.html">
+    <meta property="og:title" content="自己紹介 - Rayのポートフォリオ">
+    <meta property="og:description" content="日本の高校を卒業後、マレーシアのモナッシュ大学に進学したRayの自己紹介です。AI・データサイエンスを学ぶきっかけになった高校時代の研究や、強み、これまでの歩みを紹介しています。">
+    <meta property="og:image" content="https://rayrepo.com/assets/about-photo.jpg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:url" content="https://rayrepo.com/ja/about.html">
+    <meta property="twitter:title" content="自己紹介 - Rayのポートフォリオ">
+    <meta property="twitter:description" content="日本の高校を卒業後、マレーシアのモナッシュ大学に進学したRayの自己紹介です。AI・データサイエンスを学ぶきっかけになった高校時代の研究や、強み、これまでの歩みを紹介しています。">
+    <meta property="twitter:image" content="https://rayrepo.com/assets/about-photo.jpg">
+
+
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="ja/index.html" class="hover-lift">Ray's Portfolio</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="ja/index.html" class="nav-link hover-lift">Home</a>
+                <a href="ja/summary.html" class="nav-link hover-lift">Summary</a>
+                <a href="ja/about.html" class="nav-link hover-lift">About</a>
+                <a href="ja/cv.html" class="nav-link hover-lift">CV</a>
+                <a href="ja/projects.html" class="nav-link hover-lift">Projects</a>
+                <a href="https://links.rayrepo.com/" class="nav-link hover-lift">Links</a>
+            </div>
+            <div class="lang-switch" id="lang-switch">
+                <a href="about.html" class="lang-btn" data-lang="en" hreflang="en">
+                    <span class="flag" aria-hidden="true">🇺🇸</span>
+                    <span class="label">EN</span>
+                </a>
+                <a href="ja/about.html" class="lang-btn active" data-lang="ja" hreflang="ja" aria-current="true">
+                    <span class="flag" aria-hidden="true">🇯🇵</span>
+                    <span class="label">JP</span>
+                </a>
+            </div>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main About Page Content -->
+    <main class="main-content">
+        <div class="container">
+            <h1 class="page-title fade-in-up mb-section">About</h1>
+            
+            <!-- Personal Introduction Section -->
+            <section class="about-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="who-i-am">
+                    <i class="fas fa-user"></i>
+                    Who I Am
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                
+                <div class="about-section-content" id="who-i-am-content">
+                    <div class="card hover-lift" id="who-i-am-content-inner">
+                        <h3 id="about-name"></h3>
+                        <p id="about-position" class="text-meta"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Personal Journey Section -->
+            <section class="about-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="story">
+                    <i class="fas fa-book-open"></i>
+                    My Story
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="about-section-content" id="story-content">
+                <div class="card hover-lift" id="story-content-inner">
+                </div>
+                </div>
+            </section>
+
+            <!-- Core Strengths -->
+            <section class="strengths-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="strengths">
+                    <i class="fas fa-dumbbell"></i>
+                    My Strengths
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="about-section-content" id="strengths-content">
+                <div class="strengths-grid grid-auto-fit" id="strengths-container">
+                </div>
+                </div>
+            </section>
+
+            <!-- Life & Career Timeline -->
+            <section class="timeline-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="timeline">
+                    <i class="fas fa-clock"></i>
+                    Timeline
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="about-section-content" id="timeline-content">
+                <div class="timeline" id="timeline-container">
+                </div>
+                </div>
+            </section>
+
+            <!-- Hobbies & Interests -->
+            <section class="interests-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="interests">
+                    <i class="fas fa-heart"></i>
+                    Interests
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="about-section-content" id="interests-content">
+                <div class="interests-grid grid-auto-fit" id="interests-container">
+                </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="copyright">&copy; Ray. All rights reserved.</p>
+            <div class="footer-social" id="footer-social"></div>
+        </div>
+        <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+        </button>
+    </footer>
+
+        <script src="js/utils/dom-helpers.js"></script>
+    <script src="js/utils/html-generator.js"></script>
+    <script src="js/utils/data-populator.js"></script>
+    <script src="data/common.js"></script>
+    <script src="data/about.js"></script>
+    <script src="js/pages-unified.js"></script>
+</body>
+</html>
+<!-- Generated by generate-pages.js: changes here are overwritten -->

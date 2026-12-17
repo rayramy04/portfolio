@@ -13,7 +13,7 @@ This portfolio is designed as a **forkable template** with built-in protection f
 - `data/**` - Your portfolio content
 - `assets/**`, `resume/**` - Your images and PDFs
 - `css/palette.css` - Your brand colors
-- `robots.txt`, `sitemap.xml` and the six generated pages (`index`, `about`, `summary`, `cv`, `projects`, `links` `.html`) - rebuilt from your data by `node generate-pages.js`
+- `robots.txt`, `sitemap.xml` and the six generated pages (`index`, `about`, `summary`, `cv`, `projects`, `links` `.html`), plus the same pages in `ja/` or `en/` - rebuilt from your data by `node generate-pages.js`
 
 **Merged from upstream** (everything else; your own edits to these files are kept and merged, and the script stops if they conflict):
 - `generate-pages.js`, `template-base.html`, `content/*.html` - HTML generator and page fragments
@@ -68,6 +68,8 @@ Enable GitHub Pages: Settings → Pages → Source: **GitHub Actions**. Every pu
 git push
 ```
 
+**First sync from a version without `ja/`:** your older script leaves the new `ja/` pages uncommitted. Run `git add ja && git commit -m "Add Japanese pages"` before `git push`. Later syncs include them.
+
 The script fetches `template-upstream`, merges with `--no-commit`, restores every protected path from your side, regenerates the pages and commits. It stops and lists the files if a file that is *not* protected conflicts.
 
 Avoid a plain `git merge template-upstream/main`: `merge=ours` alone does not protect a file that only upstream changed. If you do merge by hand, check afterwards:
@@ -96,6 +98,8 @@ summary.html merge=ours
 cv.html merge=ours
 projects.html merge=ours
 links.html merge=ours
+ja/** merge=ours
+en/** merge=ours
 ```
 
 - `merge=ours` alone only decides **conflicts** (a file changed on both sides since the last common commit). A protected file that only upstream changed would be overwritten.
@@ -138,7 +142,7 @@ chmod +x .git/hooks/post-merge
 
 ### Tests and data rules
 
-`tests/` is template code, so forks receive it on sync, and CI runs it before deploying. Besides the generator and sync checks, `tests/portfolio.test.js` enforces this template's data rules: every project has 1-3 categories from `window.projectCategories` (each category used at least once), periods use `YYYY.MM - YYYY.MM` / `YYYY.MM - Present`, texts have both `en` and `ja`, Japanese award/certification titles use full-width parentheses, and the committed HTML is regenerated. Adjust the data, or the test, if your fork follows different rules.
+`tests/` is template code, so forks receive it on sync, and CI runs it before deploying. Besides the generator and sync checks, `tests/portfolio.test.js` enforces this template's data rules: every project has 1-3 categories from `window.projectCategories` (each category used at least once), periods use `YYYY.MM - YYYY.MM` / `YYYY.MM - Present`, texts have every language in `lang.available`, Japanese award/certification titles use full-width parentheses, and the committed HTML is regenerated. Adjust the data, or the test, if your fork follows different rules.
 
 ## For Template Maintainers
 
@@ -168,4 +172,4 @@ const title = data.newTitle || data.oldTitle || 'Default'
 
 ---
 
-**Last Updated**: 2026-11-23
+**Last Updated**: 2026-12-18

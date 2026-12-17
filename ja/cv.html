@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <base href="../">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rayの学歴、職歴、受賞歴、資格、奨学金、技術スキルの一覧です。日本語と英語の履歴書（PDF）もダウンロードできます。">
+    <meta name="keywords" content="Ray, CV, curriculum vitae, computer science, data science, scholarship, AI research, full-stack developer">
+    <meta name="author" content="Ray">
+    <title>経歴・スキル - Rayのポートフォリオ</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="data/seo-config.js"></script>
+        <link rel="canonical" href="https://rayrepo.com/ja/cv.html">
+    <link rel="alternate" hreflang="en" href="https://rayrepo.com/cv.html">
+    <link rel="alternate" hreflang="ja" href="https://rayrepo.com/ja/cv.html">
+    <link rel="alternate" hreflang="x-default" href="https://rayrepo.com/cv.html">
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:url" content="https://rayrepo.com/ja/cv.html">
+    <meta property="og:title" content="経歴・スキル - Rayのポートフォリオ">
+    <meta property="og:description" content="Rayの学歴、職歴、受賞歴、資格、奨学金、技術スキルの一覧です。日本語と英語の履歴書（PDF）もダウンロードできます。">
+    <meta property="og:image" content="https://rayrepo.com/assets/profile.jpg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:url" content="https://rayrepo.com/ja/cv.html">
+    <meta property="twitter:title" content="経歴・スキル - Rayのポートフォリオ">
+    <meta property="twitter:description" content="Rayの学歴、職歴、受賞歴、資格、奨学金、技術スキルの一覧です。日本語と英語の履歴書（PDF）もダウンロードできます。">
+    <meta property="twitter:image" content="https://rayrepo.com/assets/profile.jpg">
+
+
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="ja/index.html" class="hover-lift">Ray's Portfolio</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="ja/index.html" class="nav-link hover-lift">Home</a>
+                <a href="ja/summary.html" class="nav-link hover-lift">Summary</a>
+                <a href="ja/about.html" class="nav-link hover-lift">About</a>
+                <a href="ja/cv.html" class="nav-link hover-lift">CV</a>
+                <a href="ja/projects.html" class="nav-link hover-lift">Projects</a>
+                <a href="https://links.rayrepo.com/" class="nav-link hover-lift">Links</a>
+            </div>
+            <div class="lang-switch" id="lang-switch">
+                <a href="cv.html" class="lang-btn" data-lang="en" hreflang="en">
+                    <span class="flag" aria-hidden="true">🇺🇸</span>
+                    <span class="label">EN</span>
+                </a>
+                <a href="ja/cv.html" class="lang-btn active" data-lang="ja" hreflang="ja" aria-current="true">
+                    <span class="flag" aria-hidden="true">🇯🇵</span>
+                    <span class="label">JP</span>
+                </a>
+            </div>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- CV Content -->
+    <main class="main-content">
+        <div class="container">
+            <section class="cv-header">
+                <h1 class="page-title fade-in-up mb-section">CV</h1>
+
+                <div class="btn-group fade-in-up" id="resume-buttons-cv" style="display: none;">
+                    <a href="resume/resume-ja.pdf" class="btn btn-primary hover-lift" id="resume-btn-ja-cv" download style="display: none;"></a>
+                    <a href="resume/resume-en.pdf" class="btn btn-primary hover-lift" id="resume-btn-en-cv" download style="display: none;"></a>
+                </div>
+            </section>
+
+            <!-- Education Section -->
+            <section class="cv-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="education">
+                    <i class="fas fa-graduation-cap"></i>
+                    Education
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="cv-section-content" id="education-content">
+                    <div id="education-container">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Work Experience Section -->
+            <section class="cv-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="experience">
+                    <i class="fas fa-briefcase"></i>
+                    Work Experience
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="cv-section-content" id="experience-content">
+                    <div id="experience-container">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Awards & Achievements Section -->
+            <section class="cv-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="awards">
+                    <i class="fas fa-trophy"></i>
+                    Awards & Achievements
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="cv-section-content" id="awards-content">
+                    <div id="awards-container">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Certifications Section -->
+            <section class="cv-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="certifications">
+                    <i class="fas fa-award"></i>
+                    Certifications
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="cv-section-content" id="certifications-content">
+                    <div id="certifications-container">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grants Section -->
+            <section class="cv-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="grants">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    Grants
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="cv-section-content" id="grants-content">
+                    <div id="grants-container">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Technical Skills Section -->
+            <section class="cv-section fade-in-up mb-section">
+                <h2 class="card section-title-collapsible hover-lift" data-section="skills">
+                    <i class="fas fa-code"></i>
+                    Technical Skills
+                    <i class="fas fa-chevron-up toggle-icon"></i>
+                </h2>
+                <div class="cv-section-content" id="skills-content">
+                    <div id="skills-container">
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="copyright">&copy; Ray. All rights reserved.</p>
+            <div class="footer-social" id="footer-social"></div>
+        </div>
+        <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+        </button>
+    </footer>
+
+        <script src="js/utils/dom-helpers.js"></script>
+    <script src="js/utils/html-generator.js"></script>
+    <script src="js/utils/data-populator.js"></script>
+    <script src="data/common.js"></script>
+    <script src="data/cv.js"></script>
+    <script src="js/pages-unified.js"></script>
+</body>
+</html>
+<!-- Generated by generate-pages.js: changes here are overwritten -->

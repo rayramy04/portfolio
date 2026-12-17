@@ -19,41 +19,66 @@ const seoConfig = {
     // Page-specific SEO settings
     pages: {
         index: {
-            title: "Ray's Portfolio | Computer Science & Data Science",
+            ja: {
+                title: 'Rayのポートフォリオ | マレーシア留学・AI・Web開発',
+                metaDescription:
+                    'マレーシアのモナッシュ大学に留学中のRayです。AI・Webサービスの個人開発、データサイエンスの研究、海外インターン、留学ブログの運営など、これまでの活動をまとめています。',
+            },
+            title: "Ray's Portfolio | Studying in Malaysia, AI & Web Development",
             metaDescription:
-                'Ray - Computer Science & Data Science student at Monash University Malaysia. AI projects, full-stack development, award-winning research experience. Explore innovative tech solutions.',
+                "I'm Ray, a student at Monash University Malaysia. Explore my AI and web projects, data science research, international internships, and study abroad blog.",
             metaKeywords:
                 'Ray, portfolio, computer science, data science, AI, machine learning, web development, Monash University Malaysia',
             ogImage: 'assets/og-image.jpg',
         },
         about: {
+            ja: {
+                title: '自己紹介 - Rayのポートフォリオ',
+                metaDescription:
+                    '日本の高校を卒業後、マレーシアのモナッシュ大学に進学したRayの自己紹介です。AI・データサイエンスを学ぶきっかけになった高校時代の研究や、強み、これまでの歩みを紹介しています。',
+            },
             title: "About - Ray's Portfolio",
             metaDescription:
-                'Meet Ray - CS & Data Science student with awards in AI research, music production, and international competitions. From Japan to Malaysia, discover my journey in tech innovation.',
+                "Get to know Ray, from high school in Japan to Monash University Malaysia. Discover how my high school research sparked my interest in AI and data science, along with my strengths and journey.",
             metaKeywords:
                 'Ray, about, computer science, data science, Monash University Malaysia, AI research, international student',
             ogImage: 'assets/about-photo.jpg',
         },
         summary: {
+            ja: {
+                title: '概要 - Rayのポートフォリオ',
+                metaDescription:
+                    'Rayの学歴、職歴、主な実績、スキルを1ページにまとめました。モナッシュ大学マレーシア校でコンピュータサイエンスとデータサイエンスを専攻しています。',
+            },
             title: "Summary - Ray's Portfolio",
             metaDescription:
-                "Quick overview of Ray's education, experience, awards, and skills. Computer Science & Data Science student at Monash University Malaysia with AI expertise.",
+                "A one-page overview of Ray's education, work experience, key achievements, and skills. Currently studying Computer Science and Data Science at Monash University Malaysia.",
             metaKeywords:
                 'Ray, summary, overview, computer science, data science, AI, education, experience, awards',
             ogImage: 'assets/profile.jpg',
         },
         cv: {
+            ja: {
+                title: '経歴・スキル - Rayのポートフォリオ',
+                metaDescription:
+                    'Rayの学歴、職歴、受賞歴、資格、奨学金、技術スキルの一覧です。日本語と英語の履歴書（PDF）もダウンロードできます。',
+            },
             title: "CV - Ray's Portfolio",
             metaDescription:
-                "Ray's CV - Monash University CS/Data Science student with scholarships, AI research awards, full-stack development skills. Python, JavaScript, Machine Learning expertise.",
+                "Explore Ray's education, work experience, awards, certifications, scholarships, and technical skills. Download my resume in English or Japanese.",
             metaKeywords:
                 'Ray, CV, curriculum vitae, computer science, data science, scholarship, AI research, full-stack developer',
             ogImage: 'assets/profile.jpg',
         },
         projects: {
+            ja: {
+                title: 'プロジェクト - Rayのポートフォリオ',
+                metaDescription:
+                    'Rayが手がけたAIアプリ、Webサービス、学習サイト、留学ブログ、YouTubeチャンネルなどの一覧です。カテゴリー別に見られます。',
+            },
             title: "Projects - Ray's Portfolio",
             metaDescription:
-                "Ray's Tech Projects - AI applications, full-stack web development, data analysis tools. Explore innovative solutions built with Python, JavaScript, and modern frameworks.",
+                "Browse Ray's projects by category, including AI applications, web services, educational websites, a study abroad blog, and a YouTube channel.",
             metaKeywords:
                 'Ray, projects, AI, machine learning, web development, Python, JavaScript, full-stack development, data analysis',
             ogImage: 'assets/og-image.jpg',
@@ -74,9 +99,15 @@ const seoConfig = {
             '@context': 'https://schema.org',
             '@type': 'Person',
             name: 'Ray',
-            jobTitle: 'Computer Science & Data Science Student',
-            description:
-                'Computer Science & Data Science student at Monash University Malaysia with expertise in AI, full-stack development, and research.',
+            // Texts can be a string or { en, ja }
+            jobTitle: {
+                en: 'Computer Science & Data Science Student',
+                ja: 'コンピュータサイエンス・データサイエンス学生',
+            },
+            description: {
+                en: 'Computer Science & Data Science student at Monash University Malaysia with expertise in AI, full-stack development, and research.',
+                ja: 'モナッシュ大学マレーシア校 コンピュータサイエンス・データサイエンス専攻',
+            },
             url: 'https://rayrepo.com/',
             image: 'https://rayrepo.com/assets/profile.jpg',
             sameAs: [
@@ -104,16 +135,17 @@ const seoConfig = {
         },
         website: {
             '@context': 'https://schema.org',
-            '@type': 'Website',
-            name: "Ray's Portfolio",
-            description:
-                'Portfolio website showcasing computer science and data science projects, AI applications, and professional experience.',
+            '@type': 'WebSite',
+            name: { en: "Ray's Portfolio", ja: 'Rayのポートフォリオ' },
+            description: {
+                en: "I'm Ray, a student at Monash University Malaysia. Explore my AI and web projects, data science research, international internships, and study abroad blog.",
+                ja: 'マレーシアのモナッシュ大学に留学中のRayです。AI・Webサービスの個人開発、データサイエンスの研究、海外インターン、留学ブログの運営など、これまでの活動をまとめています。',
+            },
             url: 'https://rayrepo.com/',
             author: {
                 '@type': 'Person',
                 name: 'Ray',
             },
-            inLanguage: 'en',
         },
         // Page-specific structured data
         pages: {
@@ -144,8 +176,11 @@ const seoConfig = {
             projects: {
                 '@context': 'https://schema.org',
                 '@type': 'CollectionPage',
-                name: "Ray's Projects",
-                description: 'Collection of AI and web development projects',
+                name: { en: "Ray's Projects", ja: 'プロジェクト - Rayのポートフォリオ' },
+                description: {
+                    en: "Browse Ray's projects by category, including AI applications, web services, educational websites, a study abroad blog, and a YouTube channel.",
+                    ja: 'Rayが手がけたAIアプリ、Webサービス、学習サイト、留学ブログ、YouTubeチャンネルなどの一覧です。カテゴリー別に見られます。',
+                },
             },
             cv: {
                 '@context': 'https://schema.org',

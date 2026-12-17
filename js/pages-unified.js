@@ -21,37 +21,46 @@ const EMPTY_STATE_CONFIG = {
 };
 
 // Reuse the same destinations as the generated menu, including external Links.
+function localizedHref(href) {
+    const lang = getCurrentLang();
+    if (!href || lang === getRootLang()) return href;
+    return /^(index|about|projects|summary|cv|links)\.html(?:[?#]|$)/.test(href) ? lang + '/' + href : href;
+}
+
 function navHref(name) {
     const entry = window.commonData.navigation.find(item => (item.id ?? item.name.toLowerCase()) === name.toLowerCase());
     const href = entry?.href ?? name.toLowerCase() + '.html';
-    return href.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+    const localized = localizedHref(href);
+    return localized.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
 // ===== LANGUAGE SYSTEM =====
 let resolvedLang = null;
 
+// The language served from the site root. The others live in ja/ or en/.
+function getRootLang() {
+    return window.commonData?.lang?.current || 'en';
+}
+
+function getDocumentLang() {
+    return document.documentElement?.lang?.split('-')[0];
+}
+
 function resolveLang() {
     const available = window.commonData?.lang?.available || ['en', 'ja'];
-    const fallback = window.commonData?.lang?.current || 'en';
 
     // ?lang=en / ?lang=ja wins, so a shared link always opens in the intended language
     const requested = new URLSearchParams(window.location.search).get('lang');
     if (requested && available.includes(requested)) {
-        localStorage.setItem('siteLang', requested); // Keep it while navigating the site
         return requested;
     }
 
-    const stored = localStorage.getItem('siteLang');
-    return available.includes(stored) ? stored : fallback;
+    return available.includes(getDocumentLang()) ? getDocumentLang() : getRootLang();
 }
 
 function getCurrentLang() {
     if (!resolvedLang) resolvedLang = resolveLang();
     return resolvedLang;
-}
-
-function applyDocumentLang() {
-    document.documentElement.lang = getCurrentLang();
 }
 
 function getText(obj) {
@@ -114,50 +123,44 @@ function sortYearKeysDesc(keys) {
     return [...keys].sort((a, b) => extractChronologyValue(b) - extractChronologyValue(a));
 }
 
-function switchLanguage(lang) {
-    localStorage.setItem('siteLang', lang);
+// Follow the generated switcher link, keeping other query parameters and the hash.
+function openLanguage(link) {
+    const url = new URL(link.href);
+    const params = new URLSearchParams(window.location.search);
+    params.delete('lang'); // It would override the choice just made
+    url.search = params.toString();
+    url.hash = window.location.hash;
+    location.replace(url.toString());
+}
 
+function switchLanguage(link) {
     // Add fade-out animation
     document.body.style.opacity = '0.5';
     document.body.style.transition = 'opacity 0.3s ease-in-out';
 
-    setTimeout(() => {
-        // Drop ?lang= so it does not override the choice just made
-        const url = new URL(window.location.href);
-        url.searchParams.delete('lang');
-        location.replace(url.toString());
-    }, 300);
+    setTimeout(() => openLanguage(link), 300);
 }
 
 function initLanguageSwitcher() {
-    const langSwitch = document.getElementById('lang-switch');
-    if (!langSwitch || !window.commonData?.ui?.langSwitch) return;
-
-    const currentLang = getCurrentLang();
-    const langs = window.commonData.lang.available;
-
-    langSwitch.innerHTML = langs.map(lang => {
-        const config = window.commonData.ui.langSwitch[lang];
-        const activeClass = lang === currentLang ? 'active' : '';
-        return `
-            <button class="lang-btn ${activeClass}" data-lang="${lang}">
-                <span class="flag">${config.flag}</span>
-                <span class="label">${config.label}</span>
-            </button>
-        `;
-    }).join('');
-
-    langSwitch.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const lang = btn.dataset.lang;
-            if (lang !== currentLang) {
-                switchLanguage(lang);
-            }
+    document.querySelectorAll('.lang-btn').forEach(link => {
+        link.addEventListener('click', event => {
+            // Leave "open in a new tab" and similar clicks to the browser
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (link.dataset.lang !== getCurrentLang()) switchLanguage(link);
         });
     });
 }
 
 async function initializePage() {
+    // Preserve existing shared ?lang= URLs while moving to the matching page.
+    if (getCurrentLang() !== getDocumentLang()) {
+        const link = document.querySelector(`.lang-btn[data-lang="${getCurrentLang()}"]`);
+        if (link) {
+            openLanguage(link);
+            return;
+        }
+    }
     const pageName = getCurrentPageName();
     await initializeBase();
     switch (pageName) {
@@ -173,7 +176,6 @@ async function initializePage() {
 async function initializeBase() {
     const pageBase = new PageBase('current');
     await pageBase.loadCommonComponents();
-    applyDocumentLang();
     initLanguageSwitcher();
     initializeSEO();
     setTimeout(() => {
@@ -182,22 +184,36 @@ async function initializeBase() {
     }, ANIMATION_DELAYS.PAGE_TITLE);
 }
 
+// Structured data may hold { en, ja } texts anywhere; plain strings stay as they are.
+function localizeStructuredData(value) {
+    if (Array.isArray(value)) return value.map(localizeStructuredData);
+    if (!value || typeof value !== 'object') return value;
+    if ('en' in value || 'ja' in value) return getText(value);
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, localizeStructuredData(item)]));
+}
+
 function initializeSEO() {
     if (!window.seoConfig) return;
+    const seoConfig = localizeStructuredData(window.seoConfig);
+    const languages = window.commonData?.lang?.available || ['en', 'ja'];
     const pageName = getCurrentPageName();
     const head = document.head;
     const personScript = document.createElement('script');
     personScript.type = 'application/ld+json';
-    personScript.textContent = JSON.stringify(window.seoConfig.person);
+    personScript.textContent = JSON.stringify(seoConfig.person);
     head.appendChild(personScript);
     const websiteScript = document.createElement('script');
     websiteScript.type = 'application/ld+json';
-    websiteScript.textContent = JSON.stringify(window.seoConfig.website);
+    websiteScript.textContent = JSON.stringify({ ...seoConfig.website, inLanguage: languages });
     head.appendChild(websiteScript);
-    if (window.seoConfig.pages[pageName]) {
+    if (seoConfig.pages[pageName]) {
         const pageScript = document.createElement('script');
         pageScript.type = 'application/ld+json';
-        pageScript.textContent = JSON.stringify(window.seoConfig.pages[pageName]);
+        pageScript.textContent = JSON.stringify({
+            ...seoConfig.pages[pageName],
+            url: document.querySelector('link[rel="canonical"]')?.href,
+            inLanguage: getCurrentLang()
+        });
         head.appendChild(pageScript);
     }
 }
@@ -252,7 +268,7 @@ async function initHome() {
     if (heroTitle) heroTitle.textContent = getText(subtitle);
     if (keywordsList) {
         keywordsList.innerHTML = keywords.map(keyword =>
-            `<li class="keyword-item">${keyword}</li>`
+            `<li class="keyword-item">${getText(keyword)}</li>`
         ).join('');
     }
     if (heroCta && cta) {
@@ -502,15 +518,19 @@ async function initCV() {
     await initResumeButtons('cv');
 }
 
+function localizeProject(project) {
+    return {
+        ...project,
+        liveUrl: localizedHref(project.liveUrl),
+        name: getText(project.name),
+        description: getText(project.description)
+    };
+}
+
 async function initProjects() {
     generateFilterButtons();
 
-    // Transform projects data
-    const transformedProjects = window.projectsData.map(project => ({
-        ...project,
-        name: getText(project.name),
-        description: getText(project.description)
-    }));
+    const transformedProjects = window.projectsData.map(localizeProject);
 
     initContainer('projects-container', transformedProjects, HTMLGenerator.projectCard, {
         containerClass: 'projects-grid grid-fixed gap-sm fade-in-up mb-section',
@@ -529,9 +549,9 @@ function generateFilterButtons() {
     const filterContainer = document.querySelector('.project-filters');
     if (!filterContainer || !window.projectCategories) return;
     
-    const allButton = '<button class="filter-btn active" data-category="all">All</button>';
+    const allButton = '<button class="filter-btn active" data-category="all" aria-pressed="true">All</button>';
     const categoryButtons = window.projectCategories.map(category => 
-        `<button class="filter-btn" data-category="${category}">${category}</button>`
+        `<button class="filter-btn" data-category="${category}" aria-pressed="false">${category}</button>`
     ).join('');
     
     filterContainer.innerHTML = allButton + categoryButtons;
@@ -544,8 +564,10 @@ function initProjectFilters() {
         button.addEventListener('click', () => {
             const category = button.dataset.category;
             
-            filterButtons.forEach(btn => btn.classList.remove('active'));
-            button.classList.add('active');
+            filterButtons.forEach(btn => {
+                btn.classList.toggle('active', btn === button);
+                btn.setAttribute('aria-pressed', String(btn === button));
+            });
             
             renderFilteredProjects(category);
         });
@@ -566,12 +588,7 @@ function renderFilteredProjects(category) {
     }
 
     if (filteredProjects.length > 0) {
-        // Transform projects data
-        const transformedProjects = filteredProjects.map(project => ({
-            ...project,
-            name: getText(project.name),
-            description: getText(project.description)
-        }));
+        const transformedProjects = filteredProjects.map(localizeProject);
         projectsContainer.innerHTML = transformedProjects.map(project => HTMLGenerator.projectCard(project)).join('');
         projectsContainer.querySelectorAll('.project-card').forEach(card => {
             card.classList.add('fade-in-up');
@@ -619,6 +636,7 @@ async function initLinks() {
     const portfolioLinks = window.linksData.portfolio?.length > 0
         ? window.linksData.portfolio.map(link => ({
             ...link,
+            url: localizedHref(link.url),
             title: getText(link.title)
         }))
         : [];

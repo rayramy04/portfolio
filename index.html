@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Ray - Computer Science & Data Science student at Monash University Malaysia. AI projects, full-stack development, award-winning research experience. Explore innovative tech solutions.">
+    <meta name="description" content="I'm Ray, a student at Monash University Malaysia. Explore my AI and web projects, data science research, international internships, and study abroad blog.">
     <meta name="keywords" content="Ray, portfolio, computer science, data science, AI, machine learning, web development, Monash University Malaysia">
     <meta name="author" content="Ray">
-    <title>Ray's Portfolio | Computer Science & Data Science</title>
+    <title>Ray's Portfolio | Studying in Malaysia, AI & Web Development</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,18 +15,22 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="data/seo-config.js"></script>
         <link rel="canonical" href="https://rayrepo.com/">
+    <link rel="alternate" hreflang="en" href="https://rayrepo.com/">
+    <link rel="alternate" hreflang="ja" href="https://rayrepo.com/ja/">
+    <link rel="alternate" hreflang="x-default" href="https://rayrepo.com/">
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://rayrepo.com/">
-    <meta property="og:title" content="Ray's Portfolio | Computer Science & Data Science">
-    <meta property="og:description" content="Ray - Computer Science & Data Science student at Monash University Malaysia. AI projects, full-stack development, award-winning research experience. Explore innovative tech solutions.">
+    <meta property="og:title" content="Ray's Portfolio | Studying in Malaysia, AI & Web Development">
+    <meta property="og:description" content="I'm Ray, a student at Monash University Malaysia. Explore my AI and web projects, data science research, international internships, and study abroad blog.">
     <meta property="og:image" content="https://rayrepo.com/assets/og-image.jpg">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary">
     <meta property="twitter:url" content="https://rayrepo.com/">
-    <meta property="twitter:title" content="Ray's Portfolio | Computer Science & Data Science">
-    <meta property="twitter:description" content="Ray - Computer Science & Data Science student at Monash University Malaysia. AI projects, full-stack development, award-winning research experience. Explore innovative tech solutions.">
+    <meta property="twitter:title" content="Ray's Portfolio | Studying in Malaysia, AI & Web Development">
+    <meta property="twitter:description" content="I'm Ray, a student at Monash University Malaysia. Explore my AI and web projects, data science research, international internships, and study abroad blog.">
     <meta property="twitter:image" content="https://rayrepo.com/assets/og-image.jpg">
 
 
@@ -45,12 +49,21 @@
                 <a href="projects.html" class="nav-link hover-lift">Projects</a>
                 <a href="https://links.rayrepo.com/" class="nav-link hover-lift">Links</a>
             </div>
-            <div class="lang-switch" id="lang-switch"></div>
-            <div class="nav-toggle" id="nav-toggle">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
+            <div class="lang-switch" id="lang-switch">
+                <a href="./" class="lang-btn active" data-lang="en" hreflang="en" aria-current="true">
+                    <span class="flag" aria-hidden="true">🇺🇸</span>
+                    <span class="label">EN</span>
+                </a>
+                <a href="ja/" class="lang-btn" data-lang="ja" hreflang="ja">
+                    <span class="flag" aria-hidden="true">🇯🇵</span>
+                    <span class="label">JP</span>
+                </a>
             </div>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
         </div>
     </nav>
 
@@ -84,9 +97,9 @@
             <p class="copyright">&copy; Ray. All rights reserved.</p>
             <div class="footer-social" id="footer-social"></div>
         </div>
-        <div class="back-to-top" id="back-to-top">
-            <i class="fas fa-chevron-up"></i>
-        </div>
+        <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+        </button>
     </footer>
 
         <!-- Scripts -->

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Meet Ray - CS & Data Science student with awards in AI research, music production, and international competitions. From Japan to Malaysia, discover my journey in tech innovation.">
+    <meta name="description" content="Get to know Ray, from high school in Japan to Monash University Malaysia. Discover how my high school research sparked my interest in AI and data science, along with my strengths and journey.">
     <meta name="keywords" content="Ray, about, computer science, data science, Monash University Malaysia, AI research, international student">
     <meta name="author" content="Ray">
     <title>About - Ray's Portfolio</title>
@@ -15,18 +15,22 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="data/seo-config.js"></script>
         <link rel="canonical" href="https://rayrepo.com/about.html">
+    <link rel="alternate" hreflang="en" href="https://rayrepo.com/about.html">
+    <link rel="alternate" hreflang="ja" href="https://rayrepo.com/ja/about.html">
+    <link rel="alternate" hreflang="x-default" href="https://rayrepo.com/about.html">
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://rayrepo.com/about.html">
     <meta property="og:title" content="About - Ray's Portfolio">
-    <meta property="og:description" content="Meet Ray - CS & Data Science student with awards in AI research, music production, and international competitions. From Japan to Malaysia, discover my journey in tech innovation.">
+    <meta property="og:description" content="Get to know Ray, from high school in Japan to Monash University Malaysia. Discover how my high school research sparked my interest in AI and data science, along with my strengths and journey.">
     <meta property="og:image" content="https://rayrepo.com/assets/about-photo.jpg">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary">
     <meta property="twitter:url" content="https://rayrepo.com/about.html">
     <meta property="twitter:title" content="About - Ray's Portfolio">
-    <meta property="twitter:description" content="Meet Ray - CS & Data Science student with awards in AI research, music production, and international competitions. From Japan to Malaysia, discover my journey in tech innovation.">
+    <meta property="twitter:description" content="Get to know Ray, from high school in Japan to Monash University Malaysia. Discover how my high school research sparked my interest in AI and data science, along with my strengths and journey.">
     <meta property="twitter:image" content="https://rayrepo.com/assets/about-photo.jpg">
 
 
@@ -45,12 +49,21 @@
                 <a href="projects.html" class="nav-link hover-lift">Projects</a>
                 <a href="https://links.rayrepo.com/" class="nav-link hover-lift">Links</a>
             </div>
-            <div class="lang-switch" id="lang-switch"></div>
-            <div class="nav-toggle" id="nav-toggle">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
+            <div class="lang-switch" id="lang-switch">
+                <a href="about.html" class="lang-btn active" data-lang="en" hreflang="en" aria-current="true">
+                    <span class="flag" aria-hidden="true">🇺🇸</span>
+                    <span class="label">EN</span>
+                </a>
+                <a href="ja/about.html" class="lang-btn" data-lang="ja" hreflang="ja">
+                    <span class="flag" aria-hidden="true">🇯🇵</span>
+                    <span class="label">JP</span>
+                </a>
             </div>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
         </div>
     </nav>
 
@@ -134,9 +147,9 @@
             <p class="copyright">&copy; Ray. All rights reserved.</p>
             <div class="footer-social" id="footer-social"></div>
         </div>
-        <div class="back-to-top" id="back-to-top">
-            <i class="fas fa-chevron-up"></i>
-        </div>
+        <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+        </button>
     </footer>
 
         <script src="js/utils/dom-helpers.js"></script>

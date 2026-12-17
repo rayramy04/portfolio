@@ -23,7 +23,7 @@ if [ -n "$TEMPLATE_CHANGED" ]; then
     if node generate-pages.js; then
         echo "✅ HTML pages regenerated successfully!"
         echo "💡 Don't forget to commit the updated HTML files:"
-        echo "   git add *.html content/*.html sitemap.xml"
+        echo "   git add -- '*.html' sitemap.xml"
         echo "   git commit -m 'Regenerate HTML after template sync'"
     else
         echo "❌ Error: Failed to regenerate HTML pages."

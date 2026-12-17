@@ -33,16 +33,18 @@ class PageBase {
         });
         const currentPage = window.location.pathname.split('/').pop() || 'index.html';
         document.querySelectorAll('.nav-link').forEach(link => {
-            if (link.getAttribute('href') === currentPage) {
+            if (link.getAttribute('href').replace(/^(?:en|ja)\//, '') === currentPage) {
                 link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
             }
         });
         const navToggle = document.getElementById('nav-toggle');
         const navMenu = document.getElementById('nav-menu');
         if (navToggle && navMenu) {
             navToggle.addEventListener('click', () => {
-                navMenu.classList.toggle('active');
-                navToggle.classList.toggle('active');
+                const open = navMenu.classList.toggle('active');
+                navToggle.classList.toggle('active', open);
+                navToggle.setAttribute('aria-expanded', String(open));
             });
         }
     }
@@ -66,12 +68,27 @@ class PageBase {
     }
     initializeCVToggle() {
         document.querySelectorAll('.section-title-collapsible').forEach(title => {
+            // The arrow is the keyboard control, so the heading keeps its role and look
+            const arrow = title.querySelector('.toggle-icon');
+            if (arrow) {
+                arrow.tabIndex = 0;
+                arrow.setAttribute('role', 'button');
+                arrow.setAttribute('aria-label', 'Toggle section');
+                arrow.setAttribute('aria-controls', title.dataset.section + '-content');
+                arrow.setAttribute('aria-expanded', 'true');
+                arrow.addEventListener('keydown', event => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    arrow.click();
+                });
+            }
             title.addEventListener('click', function() {
                 const content = document.getElementById(this.dataset.section + '-content');
                 const toggleIcon = this.querySelector('.toggle-icon');
                 if (content && toggleIcon) {
                     const isCollapsed = content.classList.contains('collapsed');
                     content.classList.toggle('collapsed', !isCollapsed);
+                    toggleIcon.setAttribute('aria-expanded', String(isCollapsed));
                     toggleIcon.classList.toggle('fa-chevron-down', !isCollapsed);
                     toggleIcon.classList.toggle('fa-chevron-up', isCollapsed);
                 }

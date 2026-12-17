@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <base href="../">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="マレーシアのモナッシュ大学に留学中のRayです。AI・Webサービスの個人開発、データサイエンスの研究、海外インターン、留学ブログの運営など、これまでの活動をまとめています。">
+    <meta name="keywords" content="Ray, portfolio, computer science, data science, AI, machine learning, web development, Monash University Malaysia">
+    <meta name="author" content="Ray">
+    <title>Rayのポートフォリオ | マレーシア留学・AI・Web開発</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="data/seo-config.js"></script>
+        <link rel="canonical" href="https://rayrepo.com/ja/">
+    <link rel="alternate" hreflang="en" href="https://rayrepo.com/">
+    <link rel="alternate" hreflang="ja" href="https://rayrepo.com/ja/">
+    <link rel="alternate" hreflang="x-default" href="https://rayrepo.com/">
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:url" content="https://rayrepo.com/ja/">
+    <meta property="og:title" content="Rayのポートフォリオ | マレーシア留学・AI・Web開発">
+    <meta property="og:description" content="マレーシアのモナッシュ大学に留学中のRayです。AI・Webサービスの個人開発、データサイエンスの研究、海外インターン、留学ブログの運営など、これまでの活動をまとめています。">
+    <meta property="og:image" content="https://rayrepo.com/assets/og-image.jpg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:url" content="https://rayrepo.com/ja/">
+    <meta property="twitter:title" content="Rayのポートフォリオ | マレーシア留学・AI・Web開発">
+    <meta property="twitter:description" content="マレーシアのモナッシュ大学に留学中のRayです。AI・Webサービスの個人開発、データサイエンスの研究、海外インターン、留学ブログの運営など、これまでの活動をまとめています。">
+    <meta property="twitter:image" content="https://rayrepo.com/assets/og-image.jpg">
+
+
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="ja/index.html" class="hover-lift">Ray's Portfolio</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="ja/index.html" class="nav-link hover-lift">Home</a>
+                <a href="ja/summary.html" class="nav-link hover-lift">Summary</a>
+                <a href="ja/about.html" class="nav-link hover-lift">About</a>
+                <a href="ja/cv.html" class="nav-link hover-lift">CV</a>
+                <a href="ja/projects.html" class="nav-link hover-lift">Projects</a>
+                <a href="https://links.rayrepo.com/" class="nav-link hover-lift">Links</a>
+            </div>
+            <div class="lang-switch" id="lang-switch">
+                <a href="./" class="lang-btn" data-lang="en" hreflang="en">
+                    <span class="flag" aria-hidden="true">🇺🇸</span>
+                    <span class="label">EN</span>
+                </a>
+                <a href="ja/" class="lang-btn active" data-lang="ja" hreflang="ja" aria-current="true">
+                    <span class="flag" aria-hidden="true">🇯🇵</span>
+                    <span class="label">JP</span>
+                </a>
+            </div>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </nav>
+
+    <section class="hero" id="hero">
+        <div class="hero-background">
+            <div id="particles-js"></div>
+        </div>
+        <div class="hero-content fade-in-up">
+            <div class="profile-photo">
+                <img src="assets/profile.jpg" alt="Profile photo"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="profile-photo-placeholder" style="display: none;">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <h1 class="hero-name" id="hero-name"></h1>
+            <p class="hero-title" id="hero-title"></p>
+
+            <div class="keywords-section">
+                <h3 class="subsection-title">Keywords</h3>
+                <ul class="keywords" id="keywords-list"></ul>
+            </div>
+
+            <div class="hero-cta btn-group" id="hero-cta"></div>
+        </div>
+    </section>
+
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="copyright">&copy; Ray. All rights reserved.</p>
+            <div class="footer-social" id="footer-social"></div>
+        </div>
+        <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+        </button>
+    </footer>
+
+        <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="js/utils/dom-helpers.js"></script>
+    <script src="js/utils/html-generator.js"></script>
+    <script src="js/utils/data-populator.js"></script>
+    <script src="data/common.js"></script>
+    <script src="data/home.js"></script>
+    <script src="js/pages-unified.js"></script>
+</body>
+</html>
+<!-- Generated by generate-pages.js: changes here are overwritten -->

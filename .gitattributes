@@ -22,3 +22,7 @@ summary.html merge=ours
 cv.html merge=ours
 projects.html merge=ours
 links.html merge=ours
+
+# Pages of the second language
+ja/** merge=ours
+en/** merge=ours

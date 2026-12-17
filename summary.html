@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Quick overview of Ray's education, experience, awards, and skills. Computer Science & Data Science student at Monash University Malaysia with AI expertise.">
+    <meta name="description" content="A one-page overview of Ray's education, work experience, key achievements, and skills. Currently studying Computer Science and Data Science at Monash University Malaysia.">
     <meta name="keywords" content="Ray, summary, overview, computer science, data science, AI, education, experience, awards">
     <meta name="author" content="Ray">
     <title>Summary - Ray's Portfolio</title>
@@ -15,18 +15,22 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="data/seo-config.js"></script>
         <link rel="canonical" href="https://rayrepo.com/summary.html">
+    <link rel="alternate" hreflang="en" href="https://rayrepo.com/summary.html">
+    <link rel="alternate" hreflang="ja" href="https://rayrepo.com/ja/summary.html">
+    <link rel="alternate" hreflang="x-default" href="https://rayrepo.com/summary.html">
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://rayrepo.com/summary.html">
     <meta property="og:title" content="Summary - Ray's Portfolio">
-    <meta property="og:description" content="Quick overview of Ray's education, experience, awards, and skills. Computer Science & Data Science student at Monash University Malaysia with AI expertise.">
+    <meta property="og:description" content="A one-page overview of Ray's education, work experience, key achievements, and skills. Currently studying Computer Science and Data Science at Monash University Malaysia.">
     <meta property="og:image" content="https://rayrepo.com/assets/profile.jpg">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary">
     <meta property="twitter:url" content="https://rayrepo.com/summary.html">
     <meta property="twitter:title" content="Summary - Ray's Portfolio">
-    <meta property="twitter:description" content="Quick overview of Ray's education, experience, awards, and skills. Computer Science & Data Science student at Monash University Malaysia with AI expertise.">
+    <meta property="twitter:description" content="A one-page overview of Ray's education, work experience, key achievements, and skills. Currently studying Computer Science and Data Science at Monash University Malaysia.">
     <meta property="twitter:image" content="https://rayrepo.com/assets/profile.jpg">
 
 
@@ -45,12 +49,21 @@
                 <a href="projects.html" class="nav-link hover-lift">Projects</a>
                 <a href="https://links.rayrepo.com/" class="nav-link hover-lift">Links</a>
             </div>
-            <div class="lang-switch" id="lang-switch"></div>
-            <div class="nav-toggle" id="nav-toggle">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
+            <div class="lang-switch" id="lang-switch">
+                <a href="summary.html" class="lang-btn active" data-lang="en" hreflang="en" aria-current="true">
+                    <span class="flag" aria-hidden="true">🇺🇸</span>
+                    <span class="label">EN</span>
+                </a>
+                <a href="ja/summary.html" class="lang-btn" data-lang="ja" hreflang="ja">
+                    <span class="flag" aria-hidden="true">🇯🇵</span>
+                    <span class="label">JP</span>
+                </a>
             </div>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
         </div>
     </nav>
 
@@ -119,9 +132,9 @@
             <p class="copyright">&copy; Ray. All rights reserved.</p>
             <div class="footer-social" id="footer-social"></div>
         </div>
-        <div class="back-to-top" id="back-to-top">
-            <i class="fas fa-chevron-up"></i>
-        </div>
+        <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+        </button>
     </footer>
 
         <script src="js/utils/dom-helpers.js"></script>

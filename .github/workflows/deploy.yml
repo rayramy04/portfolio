@@ -82,7 +82,7 @@ jobs:
       - name: Validate generated HTML files
         run: |
           echo "Validating generated HTML files..."
-          for file in *.html; do
+          for file in *.html ja/*.html en/*.html; do
             if [ -f "$file" ] && [ "$file" != "template-base.html" ]; then
               echo "Validating $file..."
               # Check for basic HTML structure

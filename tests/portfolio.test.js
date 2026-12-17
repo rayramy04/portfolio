@@ -12,6 +12,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const PERIOD = /^\d{4}\.\d{2} - (\d{4}\.\d{2}|Present)$/;
 const GENERATED_PAGES = ['index', 'summary', 'about', 'cv', 'projects', 'links'];
+const BOTH = { current: 'en', available: ['en', 'ja'] };
 
 function loadData(name) {
     const context = { window: {} };
@@ -37,19 +38,32 @@ function loadPageScript(lang) {
     return context;
 }
 
+// The languages this site serves. A fork may use only one of them.
+const SITE_LANG = loadData('home').commonData.lang ?? BOTH;
+
 function bilingual(value) {
-    return value && typeof value === 'object' && typeof value.en === 'string' && typeof value.ja === 'string'
-        && value.en.trim() !== '' && value.ja.trim() !== '';
+    return value && typeof value === 'object'
+        && SITE_LANG.available.every(lang => typeof value[lang] === 'string' && value[lang].trim() !== '');
 }
 
-// Copy the repo (without .git) to a temp dir so the generator never touches the real files
-function scratchCopy() {
+// Copy the repo (without .git) to a temp dir so the generator never touches the real files.
+// Template tests use both languages whatever this site uses; pass null to keep its own setting.
+function scratchCopy(lang = BOTH) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-test-'));
     fs.cpSync(ROOT, dir, {
         recursive: true,
         filter: src => !path.relative(ROOT, src).split(path.sep).some(part => part === '_site' || part === '.git' || part === 'node_modules'),
     });
+    if (lang) setLang(dir, lang);
     return dir;
+}
+
+function setLang(dir, lang) {
+    fs.appendFileSync(path.join(dir, 'data/common.js'), `\nwindow.commonData.lang = ${JSON.stringify(lang)};\n`);
+}
+
+function isRedirect(html) {
+    return html.includes('http-equiv="refresh"');
 }
 
 function generate(dir) {
@@ -115,6 +129,7 @@ test('cv and summary: periods use "YYYY.MM - YYYY.MM" or "YYYY.MM - Present", te
     const awards = Object.values(cvData.awards).flat();
     for (const item of [...awards, ...cvData.certifications]) {
         assert.ok(bilingual(item.title), `title must be bilingual: ${item.title?.en}`);
+        if (!SITE_LANG.available.includes('ja')) continue;
         assert.ok(!/[ぁ-んァ-ヶ一-龠][^()]*\(|\([^()]*[ぁ-んァ-ヶ一-龠]/.test(item.title.ja), `use full-width parentheses in Japanese: ${item.title.ja}`);
     }
 });
@@ -129,12 +144,12 @@ test('summary: achievements are listed newest first, About Me and skills are bil
     }
     assert.deepEqual(Array.from(dates), Array.from(dates).sort().reverse(), 'achievements must be newest first');
     assert.ok(bilingual(summaryData.aboutMe), 'aboutMe must be bilingual');
-    assert.equal(summaryData.aboutMe.ja.split('\n\n').length, summaryData.aboutMe.en.split('\n\n').length, 'aboutMe paragraphs must match in en/ja');
+    if (SITE_LANG.available.length > 1) assert.equal(summaryData.aboutMe.ja.split('\n\n').length, summaryData.aboutMe.en.split('\n\n').length, 'aboutMe paragraphs must match in en/ja');
     for (const group of summaryData.skills) {
         assert.ok(bilingual(group.category) && group.items.length > 0, `skill group needs en/ja and items: ${group.category?.en}`);
     }
     assert.ok(bilingual(summaryData.linksPage), 'linksPage text must be bilingual');
-    const educationDetails = summaryData.education.map(item => (typeof item.details === 'string' ? item.details : item.details.ja));
+    const educationDetails = summaryData.education.map(item => (typeof item.details === 'string' ? item.details : item.details.ja ?? ''));
     for (const detail of educationDetails) assert.ok(!/、/.test(detail), `use "・" between facts: ${detail}`);
 });
 
@@ -170,22 +185,32 @@ test('withNote: full-width parentheses in Japanese, half-width in English', () =
 
 // ---------- generator ----------
 
-test('generator: committed pages are up to date and filter buttons match the categories', () => {
-    const dir = scratchCopy();
+test('generator: committed pages are up to date and filter buttons match the categories', t => {
+    const dir = scratchCopy(null);
     try {
         generate(dir);
-        for (const page of GENERATED_PAGES) {
-            assert.equal(fs.readFileSync(path.join(dir, `${page}.html`), 'utf8'), fs.readFileSync(path.join(ROOT, `${page}.html`), 'utf8'),
-                `${page}.html is stale: run node generate-pages.js and commit`);
+        for (const lang of SITE_LANG.available) {
+            for (const page of GENERATED_PAGES) {
+                const file = (lang === SITE_LANG.current ? '' : lang + '/') + page + '.html';
+                // The first sync from an older template cannot commit a new language directory.
+                // Deployment generates it, so report it here instead of blocking the fork.
+                if (file.includes('/') && !fs.existsSync(path.join(ROOT, file))) {
+                    t.diagnostic(`${file} is not committed yet: git add ${lang}`);
+                    continue;
+                }
+                assert.equal(fs.readFileSync(path.join(dir, file), 'utf8'), fs.readFileSync(path.join(ROOT, file), 'utf8'),
+                    `${file} is stale: run node generate-pages.js and commit`);
+            }
         }
         const seo = require(path.join(dir, 'data', 'seo-config.js'));
         const sitemap = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8');
         const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]).sort();
         const expected = GENERATED_PAGES.filter(page => page !== 'links' ||
-            !fs.readFileSync(path.join(dir, 'links.html'), 'utf8').includes('http-equiv="refresh"')).map(page => (page === 'index' ? seo.baseUrl : `${seo.baseUrl}${page}.html`)).sort();
+            !fs.readFileSync(path.join(dir, 'links.html'), 'utf8').includes('http-equiv="refresh"'))
+            .flatMap(page => SITE_LANG.available.map(lang =>
+            seo.baseUrl + (lang === SITE_LANG.current ? '' : lang + '/') + (page === 'index' ? '' : page + '.html'))).sort();
         assert.deepEqual(locs, expected, 'sitemap.xml must list every page under baseUrl');
-        assert.equal(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').replace(/<lastmod>[^<]*<\/lastmod>/g, ''),
-            sitemap.replace(/<lastmod>[^<]*<\/lastmod>/g, ''), 'sitemap.xml is stale (ignoring lastmod)');
+        assert.equal(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), sitemap, 'sitemap.xml is stale');
         const { projectCategories } = loadData('projects');
         assert.deepEqual(filterButtons(fs.readFileSync(path.join(dir, 'projects.html'), 'utf8')), Array.from(projectCategories, escapeHtml));
     } finally {
@@ -252,7 +277,7 @@ test('.gitattributes keeps data and colors, and lets template code sync', () => 
     fs.copyFileSync(path.join(ROOT, '.gitattributes'), path.join(dir, '.gitattributes'));
     const attr = file => execFileSync('git', ['check-attr', 'merge', '--', file], { cwd: dir, env, encoding: 'utf8' }).trim().split(': ').pop();
     try {
-    for (const kept of ['data/projects.js', 'data/new-file.js', 'css/palette.css', 'assets/photo.jpg', 'resume/resume-en.pdf', 'robots.txt', 'sitemap.xml', 'index.html', 'projects.html']) {
+    for (const kept of ['data/projects.js', 'data/new-file.js', 'css/palette.css', 'assets/photo.jpg', 'resume/resume-en.pdf', 'robots.txt', 'sitemap.xml', 'index.html', 'projects.html', 'ja/about.html']) {
         assert.equal(attr(kept), 'ours', `${kept} must be protected (merge=ours)`);
     }
     for (const synced of ['js/pages-unified.js', 'js/utils/html-generator.js', 'generate-pages.js', 'template-base.html', 'content/projects-content.html', 'css/style.css', 'sync-template.sh', 'tests/portfolio.test.js']) {
@@ -290,8 +315,8 @@ test('menu and Summary follow one Links href, including HTTPS queries', () => {
             assert.equal(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').includes('/links.html</loc>'), !external);
             const ctx = loadPageScript('ja');
             vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
-            assert.equal(ctx.navHref('Links'), escapeHtml(href));
-            assert.equal(ctx.navHref('Summary'), 'summary.html');
+            assert.equal(ctx.navHref('Links'), external ? escapeHtml(href) : 'ja/links.html');
+            assert.equal(ctx.navHref('Summary'), 'ja/summary.html');
         }
         configure('javascript:alert(1)');
         assert.throws(() => generate(dir), /Invalid navigation href/);
@@ -370,10 +395,21 @@ test('Pages publishes only site files and scopes analytics to repository and ori
             const out = path.join(dir, '_site');
             assert.deepEqual(fs.readdirSync(out).sort(), [
                 ...GENERATED_PAGES.map(page => page + '.html'),
-                'assets', 'css', 'data', 'js', 'resume', 'robots.txt', 'sitemap.xml',
+                'assets', 'css', 'data', 'ja', 'js', 'resume', 'robots.txt', 'sitemap.xml',
             ].sort());
             for (const page of GENERATED_PAGES) {
                 const html = fs.readFileSync(path.join(out, page + '.html'), 'utf8');
+                assert.ok(fs.existsSync(path.join(out, 'ja', page + '.html')));
+                if (!isRedirect(html)) {
+                    const ja = fs.readFileSync(path.join(out, 'ja', page + '.html'), 'utf8');
+                    assert.ok(ja.includes('<html lang="ja">'));
+                    assert.ok(ja.includes('<base href="../">'));
+                    for (const version of [html, ja]) {
+                        assert.ok(version.includes('hreflang="en"'));
+                        assert.ok(version.includes('hreflang="ja"'));
+                    }
+                    assert.equal((ja.match(/data-cf-beacon/g) || []).length, count);
+                }
                 assert.equal((html.match(/data-cf-beacon/g) || []).length, html.includes('http-equiv="refresh"') ? 0 : count);
             }
         } finally {
@@ -388,4 +424,190 @@ test('home contact dialog handles simple email addresses and preserves other CTA
     for (const url of [undefined, 'mailto:', 'mailto:hello@example.org?subject=Work', 'https://example.org/contact']) {
         assert.equal(contactAddress(url), '');
     }
+});
+
+test('?lang= wins over the document, which wins over lang.current; unavailable languages are ignored', () => {
+    const ctx = loadPageScript('ja');
+    const resolve = (lang, htmlLang, search) => {
+        ctx.window.commonData.lang = lang;
+        ctx.document.documentElement = { lang: htmlLang };
+        ctx.window.location.search = search;
+        return ctx.resolveLang();
+    };
+    assert.equal(resolve(BOTH, 'en', '?lang=ja'), 'ja');
+    assert.equal(resolve(BOTH, 'en', ''), 'en');
+    assert.equal(resolve(BOTH, 'ja', ''), 'ja');
+    assert.equal(resolve(BOTH, 'en-US', ''), 'en');
+    assert.equal(resolve(BOTH, 'en', '?lang=fr'), 'en');
+    assert.equal(resolve({ current: 'en', available: ['en'] }, 'ja', '?lang=ja'), 'en');
+    assert.equal(resolve({ current: 'ja', available: ['ja'] }, 'ja', '?lang=en'), 'ja');
+});
+
+test('changing language keeps other parameters and the hash, and drops ?lang=', () => {
+    const ctx = loadPageScript('ja');
+    ctx.URL = URL;
+    ctx.window.location = { search: '?lang=ja&utm_source=x', hash: '#story' };
+    let target;
+    ctx.location = { replace: url => { target = url; } };
+    ctx.openLanguage({ href: 'https://example.com/portfolio/ja/about.html' });
+    assert.equal(target, 'https://example.com/portfolio/ja/about.html?utm_source=x#story');
+});
+
+test('Japanese project cards retain local language and external URLs', () => {
+    const ctx = loadPageScript('ja');
+    for (const url of ['index.html', 'https://example.com/index.html', undefined]) {
+        const item = ctx.localizeProject({ liveUrl: url, name: 'a', description: 'b' });
+        assert.equal(item.liveUrl, url === 'index.html' ? 'ja/index.html' : url);
+    }
+});
+
+test('home keywords may be shared labels or { en, ja }', () => {
+    const keywords = ['Data Science', { en: 'Music', ja: '音楽' }];
+    assert.deepEqual(keywords.map(loadPageScript('en').getText), ['Data Science', 'Music']);
+    assert.deepEqual(keywords.map(loadPageScript('ja').getText), ['Data Science', '音楽']);
+});
+
+// Every language setting, on a domain root and in a subdirectory
+for (const [label, lang] of [
+    ['English only', { current: 'en', available: ['en'] }],
+    ['Japanese only', { current: 'ja', available: ['ja'] }],
+    ['both, English first', BOTH],
+    ['both, Japanese first', { current: 'ja', available: ['en', 'ja'] }],
+]) {
+    test(`languages (${label}): pages, canonical, hreflang, switcher, metadata and sitemap agree`, () => {
+        const dir = scratchCopy(lang);
+        try {
+            for (const other of ['en', 'ja']) fs.rmSync(path.join(dir, other), { recursive: true, force: true });
+            const base = 'https://user.example/portfolio/';
+            fs.appendFileSync(path.join(dir, 'data/seo-config.js'), `
+                module.exports.baseUrl = '${base}';
+                module.exports.pages.about = { title: 'Shared title', metaDescription: 'Shared text', metaKeywords: 'k', ogImage: 'a.jpg' };
+                module.exports.pages.cv = { title: 'CV en', metaDescription: 'Text en', metaKeywords: 'k', ogImage: 'a.jpg',
+                    ja: { title: 'CV ja', metaDescription: 'Text ja' } };`);
+            execFileSync(process.execPath, ['generate-pages.js', '--pages'], { cwd: dir, stdio: 'pipe' });
+
+            const prefix = code => (code === lang.current ? '' : code + '/');
+            const url = (code, page) => base + prefix(code) + (page === 'index' ? '' : page + '.html');
+            const locs = [...fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]*)</g)].map(m => m[1]);
+            const expected = [];
+            for (const code of ['en', 'ja']) {
+                const served = lang.available.includes(code) && code !== lang.current;
+                assert.equal(fs.existsSync(path.join(dir, code)), served, `${code}/ directory`);
+                assert.equal(fs.existsSync(path.join(dir, '_site', code)), served, `_site/${code}/ directory`);
+            }
+            for (const code of lang.available) {
+                for (const page of GENERATED_PAGES) {
+                    const html = fs.readFileSync(path.join(dir, '_site', prefix(code), page + '.html'), 'utf8');
+                    assert.ok(html.includes(`<html lang="${code}">`));
+                    if (isRedirect(html)) continue;
+                    expected.push(url(code, page));
+                    assert.equal(html.match(/rel="canonical" href="([^"]*)"/)[1], url(code, page));
+                    assert.equal(html.match(/og:url" content="([^"]*)"/)[1], url(code, page));
+                    assert.equal(html.match(/og:locale" content="([^"]*)"/)[1], { en: 'en_US', ja: 'ja_JP' }[code]);
+                    const single = lang.available.length === 1;
+                    const alternates = [...html.matchAll(/rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map(m => [m[1], m[2]]);
+                    assert.deepEqual(alternates, single ? [] : [...lang.available.map(other => [other, url(other, page)]),
+                        ['x-default', url(lang.current, page)]]);
+
+                    // Resolve relative links as a browser does, including <base>
+                    const documentUrl = new URL(html.match(/<base href="([^"]*)"/)?.[1] ?? '', url(code, page));
+                    const switcher = [...html.matchAll(/<a href="([^"]*)" class="lang-btn[^>]*data-lang="([^"]*)"/g)]
+                        .map(m => [m[2], new URL(m[1], documentUrl).href]);
+                    assert.deepEqual(switcher, single ? [] : lang.available.map(other => [other, url(other, page)]));
+                    assert.equal((html.match(/aria-current="true"/g) ?? []).length, single ? 0 : 1);
+                }
+                const read = page => fs.readFileSync(path.join(dir, prefix(code), page + '.html'), 'utf8');
+                for (const key of ['<title>', 'og:title" content="', 'twitter:title" content="']) {
+                    assert.ok(read('about').includes(key + 'Shared title'), 'settings without ja keep working');
+                    assert.ok(read('cv').includes(key + 'CV ' + code));
+                }
+                assert.ok(read('cv').includes(`og:description" content="Text ${code}"`));
+            }
+            assert.deepEqual(locs.sort(), expected.sort());
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+}
+
+test('languages: unsupported or contradictory settings stop the generator with a clear message', () => {
+    for (const [lang, message] of [
+        [{ current: 'en', available: ['en', 'fr'] }, /Unsupported lang\.available/],
+        [{ current: 'en', available: [] }, /Unsupported lang\.available/],
+        [{ current: 'en', available: ['ja'] }, /not listed in lang\.available/],
+    ]) {
+        const dir = scratchCopy(lang);
+        try {
+            assert.throws(() => generate(dir), message);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    }
+});
+
+test('generator: warns about a new language directory and about pages it no longer writes, without deleting them', () => {
+    const dir = scratchCopy();
+    const run = () => spawnSync(process.execPath, ['generate-pages.js'], { cwd: dir, encoding: 'utf8' });
+    try {
+        for (const lang of ['en', 'ja']) fs.rmSync(path.join(dir, lang), { recursive: true, force: true });
+        assert.match(run().stderr, /git add ja/);
+        assert.equal(run().stderr, '');
+        setLang(dir, { current: 'en', available: ['en'] });
+        assert.match(run().stderr, /safe to delete: ja\/index\.html/);
+        assert.ok(fs.existsSync(path.join(dir, 'ja/index.html')));
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('generate-pages.js and sync-template.sh look for the same generated mark', () => {
+    const mark = file => fs.readFileSync(path.join(ROOT, file), 'utf8').match(/^(?:const )?GENERATED_MARK ?= ?'(.+)'/m)?.[1];
+    assert.ok(mark('generate-pages.js'));
+    assert.equal(mark('sync-template.sh'), mark('generate-pages.js'));
+});
+
+test('generator: never overwrites or calls deletable a page the fork made in ja/', () => {
+    const dir = scratchCopy();
+    const own = path.join(dir, 'ja/about.html');
+    const run = () => spawnSync(process.execPath, ['generate-pages.js'], { cwd: dir, encoding: 'utf8' });
+    try {
+        generate(dir);
+        fs.writeFileSync(own, 'my own page');
+        const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+        fs.appendFileSync(path.join(dir, 'template-base.html'), '<!-- changed -->');
+        const blocked = run();
+        assert.notEqual(blocked.status, 0);
+        assert.match(blocked.stderr, /Not written by generate-pages\.js: ja\/about\.html\./);
+        assert.equal(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), index, 'nothing is written when it stops');
+
+        setLang(dir, { current: 'en', available: ['en'] });
+        const single = run();
+        assert.equal(single.status, 0);
+        assert.match(single.stderr, /safe to delete: ja\/index\.html/);
+        assert.doesNotMatch(single.stderr, /ja\/about\.html/);
+        assert.equal(fs.readFileSync(own, 'utf8'), 'my own page');
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('Japanese pages prefix generated pages only, not a page the fork added', () => {
+    const dir = scratchCopy();
+    try {
+        fs.appendFileSync(path.join(dir, 'data/common.js'), `
+            window.commonData.navigation = [{ name: 'Blog', href: 'blog.html' }, { name: 'About', href: 'about.html#top' }];`);
+        generate(dir);
+        const html = fs.readFileSync(path.join(dir, 'ja/index.html'), 'utf8');
+        assert.ok(html.includes('href="blog.html" class="nav-link'));
+        assert.ok(html.includes('href="ja/about.html#top" class="nav-link'));
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('structured data follows the page language and keeps older plain strings', () => {
+    const data = { '@type': 'Person', name: 'A', jobTitle: { en: 'Student', ja: '学生' }, sameAs: ['https://example.com/'] };
+    assert.equal(JSON.stringify(loadPageScript('ja').localizeStructuredData(data)),
+        '{"@type":"Person","name":"A","jobTitle":"学生","sameAs":["https://example.com/"]}');
+    assert.equal(loadPageScript('en').localizeStructuredData(data).jobTitle, 'Student');
 });
