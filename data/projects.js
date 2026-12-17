@@ -20,7 +20,7 @@ window.projectsData = [
         },
         categories: ['Web'],
         githubUrl: null,
-        liveUrl: 'https://engineer-love.vercel.app/',
+        liveUrl: 'https://engineer-love.rayrepo.com/',
         image: 'assets/projects/engineer-love.jpg',
     },
     {
