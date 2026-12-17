@@ -47,7 +47,7 @@ function scratchCopy() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-test-'));
     fs.cpSync(ROOT, dir, {
         recursive: true,
-        filter: src => !path.relative(ROOT, src).split(path.sep).some(part => part === '.git' || part === 'node_modules'),
+        filter: src => !path.relative(ROOT, src).split(path.sep).some(part => part === '_site' || part === '.git' || part === 'node_modules'),
     });
     return dir;
 }
@@ -315,9 +315,69 @@ test('contact addresses follow profile.email', () => {
         return;
     }
     const url = 'mailto:' + email;
-    assert.equal(homeData.hero.cta.contact.url, url);
-    assert.equal(summaryData.socialLinks.find(item => item.url === url).username, email);
-    const contact = linksData.contact.find(item => item.url === url);
-    assert.equal(contact.title.ja, email);
-    assert.equal(contact.title.en, email);
+    const mailLinks = [homeData.hero.cta?.contact, ...summaryData.socialLinks ?? [], ...linksData.contact ?? []]
+        .filter(link => link?.url?.startsWith('mailto:'));
+    for (const link of mailLinks) {
+        assert.equal(link.url, url);
+        if (link.username) assert.equal(link.username, email);
+        if (linksData.contact?.includes(link)) {
+            assert.equal(link.title.ja, email);
+            assert.equal(link.title.en, email);
+        }
+    }
+});
+
+test('Links resolves by path, permits relative navigation on HTTP, and avoids self redirects', () => {
+    const dir = scratchCopy();
+    try {
+        const file = path.join(dir, 'data/common.js');
+        const original = fs.readFileSync(file, 'utf8');
+        for (const [base, href, redirect] of [
+            ['http://localhost:8080/demo/', 'links.html', false],
+            ['https://user.github.io/portfolio/', 'https://user.github.io/linkcard/', true],
+            ['https://user.github.io/portfolio/', 'https://user.github.io/portfolio/links.html?lang=ja#top', false],
+        ]) {
+            fs.appendFileSync(path.join(dir, 'data/seo-config.js'), '\nmodule.exports.baseUrl = ' + JSON.stringify(base) + ';');
+            fs.writeFileSync(file, original + '\nwindow.commonData.navigation = ' + JSON.stringify([
+                {name:'Home', href:'index.html'}, {name:'Links', href},
+            ]) + ';');
+            generate(dir);
+            const html = fs.readFileSync(path.join(dir, 'links.html'), 'utf8');
+            assert.equal(html.includes('http-equiv="refresh"'), redirect);
+            assert.equal(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').includes(base + 'links.html</loc>'), !redirect);
+        }
+        fs.appendFileSync(file, "\nwindow.commonData.navigation[1].href = 'http://external.example/';");
+        assert.throws(() => generate(dir), /Invalid navigation href/);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('Pages publishes only site files and scopes analytics to repository and origin', () => {
+    for (const [repository, origin, count] of [
+        ['owner/site', 'https://example.org', 1],
+        ['fork/site', 'https://example.org', 0],
+        ['owner/site', 'https://elsewhere.example', 0],
+    ]) {
+        const dir = scratchCopy();
+        try {
+            fs.appendFileSync(path.join(dir, 'data/seo-config.js'), `
+                module.exports.baseUrl = 'https://example.org/';
+                module.exports.analytics = { repository: 'owner/site', origin: '${origin}', token: 'test' };`);
+            execFileSync(process.execPath, ['generate-pages.js', '--pages'], {
+                cwd: dir, env: {...process.env, GITHUB_REPOSITORY: repository},
+            });
+            const out = path.join(dir, '_site');
+            assert.deepEqual(fs.readdirSync(out).sort(), [
+                ...GENERATED_PAGES.map(page => page + '.html'),
+                'assets', 'css', 'data', 'js', 'resume', 'robots.txt', 'sitemap.xml',
+            ].sort());
+            for (const page of GENERATED_PAGES) {
+                const html = fs.readFileSync(path.join(out, page + '.html'), 'utf8');
+                assert.equal((html.match(/data-cf-beacon/g) || []).length, html.includes('http-equiv="refresh"') ? 0 : count);
+            }
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    }
 });

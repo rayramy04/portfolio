@@ -103,7 +103,9 @@ git add . && git commit -m "ポートフォリオ内容を更新" && git push
 
 `data/common.js` の `navigation` で `id: 'links'` の `href` を変更し、`node generate-pages.js` を実行します。表示名は変更できます。旧版でIDがない場合は英語の項目名を維持してください。
 
-内蔵版は `links.html`、外部版は別サイトのHTTPS URLを指定します。メニュー、Summary、LinkCardのデモが同じリンク先になります。外部版では旧 `links.html` から自動転送し、サイトマップから除外します。内蔵版に戻すとページとサイトマップの掲載も復元します。
+内蔵版は `links.html`、外部版は別サイトのHTTPS URLを指定します。メニューとSummaryが同じリンク先になります。LinkCardのデモは `data/projects.js` の `liveUrl` で独立して管理します。外部版では旧 `links.html` から自動転送し、サイトマップから除外します。内蔵版に戻すとページとサイトマップの掲載も復元します。
+
+Cloudflare Web Analyticsは、リポジトリ名とサイトのオリジンが `data/seo-config.js` の設定と一致する場合のみPages公開時に追加します。フォーク時はanalytics設定を削除するか、自分の設定に変更してください。assets、css、js、data、resume内は公開対象です。
 
 Home、Summary、Linksの連絡先は同じファイルの `profile.email` で変更します。CVの履歴書は `content/cv-content.html` のボタンのリンク先を使ってファイルの有無を確認します。
 

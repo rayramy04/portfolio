@@ -29,11 +29,11 @@ window.homeData = {
                 en: 'View Projects',
                 ja: 'プロジェクトを見る',
             },
-            contact: {
+            contact: window.commonData.profile.email?.trim() ? {
                 en: 'Contact / Work Inquiries',
                 ja: 'お問い合わせ・お仕事のご相談',
                 url: 'mailto:' + window.commonData.profile.email,
-            },
+            } : null,
         },
     },
 };

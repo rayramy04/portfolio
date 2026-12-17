@@ -9,14 +9,14 @@ window.linksData = {
             url: 'https://ray-globallife.com',
             icon: 'fas fa-home',
         },
-        {
+        ...(window.commonData.profile.email?.trim() ? [{
             title: {
                 en: window.commonData.profile.email,
                 ja: window.commonData.profile.email,
             },
             url: 'mailto:' + window.commonData.profile.email,
             icon: 'fas fa-paper-plane',
-        },
+        }] : []),
     ],
     social: [
         {

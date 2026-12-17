@@ -109,9 +109,11 @@ const { commonData } = loadBrowserData('./data/common.js');
 const { navigation } = commonData;
 const linksEntry = navigation.find(item => (item.id ?? item.name.toLowerCase()) === 'links');
 const linksURL = new URL(linksEntry?.href ?? 'links.html', seoConfig.baseUrl);
-const externalLinks = linksURL.origin !== new URL(seoConfig.baseUrl).origin;
+// Query strings and fragments must not redirect the built-in page to itself.
+const builtIn = new URL('links.html', seoConfig.baseUrl);
+const externalLinks = linksURL.origin !== builtIn.origin || linksURL.pathname !== builtIn.pathname;
 const menu = navigation.map(({ name, href }) => {
-    const url = new URL(href, seoConfig.baseUrl);
+    const url = new URL(href, 'https://portfolio.invalid/');
     if (!href.trim() || /[\s"<>\\]/.test(href) || href.startsWith('//') || url.protocol !== 'https:' || url.username || url.password) {
         throw new Error(`Invalid navigation href for ${name}: use a relative path or HTTPS URL`);
     }
@@ -262,5 +264,30 @@ pages.forEach(pageName => {
 
 // Generate sitemap
 generateSitemap();
+
+// Package only public files into a fresh directory for GitHub Pages.
+if (process.argv.includes('--pages')) {
+    const out = path.join(__dirname, '_site');
+    fs.mkdirSync(out);
+    const analytics = seoConfig.analytics;
+    const track = analytics?.repository && analytics.repository === process.env.GITHUB_REPOSITORY
+        && analytics.origin === new URL(seoConfig.baseUrl).origin && analytics.token;
+    for (const page of pages) {
+        const file = page + '.html';
+        let html = fs.readFileSync(path.join(__dirname, file), 'utf8');
+        if (track && !(page === 'links' && externalLinks)) {
+            const config = escapeHtml(JSON.stringify({ token: analytics.token }));
+            const beacon = `    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${config}"></script>`;
+            html = html.replace('</body>', () => beacon + '\n</body>');
+        }
+        fs.writeFileSync(path.join(out, file), html);
+    }
+    for (const entry of ['assets', 'css', 'js', 'data', 'resume', 'robots.txt', 'sitemap.xml']) {
+        fs.cpSync(path.join(__dirname, entry), path.join(out, entry), {
+            recursive: true,
+            filter: src => !path.basename(src).startsWith('.') && !fs.lstatSync(src).isSymbolicLink(),
+        });
+    }
+}
 
 console.log('\n✓ All pages generated successfully!');

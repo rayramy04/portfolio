@@ -2,6 +2,8 @@
 # Portfolio Site - Git Ignore
 # ================================
 
+/_site/
+
 # Operating System Files
 .DS_Store
 ._*

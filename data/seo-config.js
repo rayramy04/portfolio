@@ -7,6 +7,12 @@
 const seoConfig = {
     // Basic site information
     baseUrl: 'https://rayrepo.com/',
+    // Public Web Analytics site ID. Omit this block to disable tracking.
+    analytics: {
+        repository: 'rayramy04/portfolio',
+        origin: 'https://rayrepo.com',
+        token: '42be850e7aad48349e95e42fcaf99682',
+    },
     author: 'Ray',
     siteName: "Ray's Portfolio",
 

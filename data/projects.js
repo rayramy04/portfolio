@@ -76,7 +76,7 @@ window.projectsData = [
         },
         categories: ['Tools & Templates'],
         githubUrl: 'https://github.com/rayramy04/linkcard',
-        liveUrl: window.commonData.navigation.find(item => item.id === 'links')?.href,
+        liveUrl: 'https://links.rayrepo.com/',
         image: 'assets/projects/linkcard.png',
     },
     {

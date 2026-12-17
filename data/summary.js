@@ -212,7 +212,7 @@ window.summaryData = {
             },
             icon: 'fas fa-home',
         },
-        {
+        ...(window.commonData.profile.email?.trim() ? [{
             name: 'Contact',
             url: 'mailto:' + window.commonData.profile.email,
             username: window.commonData.profile.email,
@@ -221,7 +221,7 @@ window.summaryData = {
                 ja: 'お問い合わせ・お仕事のご相談',
             },
             icon: 'fas fa-paper-plane',
-        },
+        }] : []),
         {
             name: 'GitHub',
             url: 'https://github.com/rayramy04',

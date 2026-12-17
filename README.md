@@ -101,7 +101,9 @@ Edit `css/palette.css`:
 
 ### Change shared links
 
-In `data/common.js`, change the `href` of the navigation item with `id: 'links'`. You can rename its label. Use `links.html` for the built-in page or an external HTTPS URL for a separate site. Run `node generate-pages.js` to update the menu, Summary and the LinkCard demo. External mode turns `links.html` into a redirect and omits it from the sitemap. Switching back restores both. Older forks without IDs can keep the original English labels.
+In `data/common.js`, change the `href` of the navigation item with `id: 'links'`. You can rename its label. Use `links.html` for the built-in page or an external HTTPS URL for a separate site. Run `node generate-pages.js` to update the menu and Summary. The LinkCard demo has its own liveUrl in `data/projects.js`. External mode turns `links.html` into a redirect and omits it from the sitemap. Switching back restores both. Older forks without IDs can keep the original English labels.
+
+Cloudflare Web Analytics is added only to the Pages build when the repository and site origin match `data/seo-config.js`. Remove the analytics block or supply your own settings when forking. Everything in assets, css, js, data and resume is public.
 
 Set `profile.email` once for Home, Summary and Links. The CV checks the PDF paths on its download buttons in `content/cv-content.html`.
 
