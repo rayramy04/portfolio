@@ -11,8 +11,6 @@
 
 **[🌟 デモサイト](https://rayrepo.com/)**
 
-![Portfolio Preview](assets/og-image.jpg)
-
 ## 主な機能
 
 - **バイリンガル** - 日本語/英語の完全対応、ナビの切替ボタンと `?lang=` URLパラメータに対応

@@ -11,8 +11,6 @@ A clean, responsive, and **bilingual** portfolio template built with vanilla HTM
 
 **[🌟 Live Demo](https://rayrepo.com/)**
 
-![Portfolio Preview](assets/og-image.jpg)
-
 ## Features
 
 - **Bilingual** - Full English/Japanese support, switchable from the nav or a `?lang=` URL parameter
