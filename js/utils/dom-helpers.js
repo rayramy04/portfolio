@@ -41,11 +41,14 @@ class PageBase {
         const navToggle = document.getElementById('nav-toggle');
         const navMenu = document.getElementById('nav-menu');
         if (navToggle && navMenu) {
-            navToggle.addEventListener('click', () => {
-                const open = navMenu.classList.toggle('active');
+            const setOpen = open => {
+                navMenu.classList.toggle('active', open);
                 navToggle.classList.toggle('active', open);
                 navToggle.setAttribute('aria-expanded', String(open));
-            });
+            };
+            navToggle.addEventListener('click', () => setOpen(!navMenu.classList.contains('active')));
+            // Browsers restore the page as it was left, so Back would show the menu still open
+            window.addEventListener('pagehide', () => setOpen(false));
         }
     }
     initializeScrollEffects() {
