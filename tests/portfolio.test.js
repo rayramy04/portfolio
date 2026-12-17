@@ -381,3 +381,11 @@ test('Pages publishes only site files and scopes analytics to repository and ori
         }
     }
 });
+
+test('home contact dialog handles simple email addresses and preserves other CTA targets', () => {
+    const { contactAddress } = loadPageScript('en');
+    assert.equal(contactAddress('mailto:hello+work@example.org'), 'hello+work@example.org');
+    for (const url of [undefined, 'mailto:', 'mailto:hello@example.org?subject=Work', 'https://example.org/contact']) {
+        assert.equal(contactAddress(url), '');
+    }
+});

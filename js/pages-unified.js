@@ -202,6 +202,46 @@ function initializeSEO() {
     }
 }
 
+function contactAddress(url) {
+    return /^mailto:([^?\s,]+@[^?\s,]+)$/i.exec(url)?.[1] ?? '';
+}
+
+function attachContactDialog(container, contact, address) {
+    const ja = getCurrentLang() === 'ja';
+    const trigger = container.querySelector('[aria-haspopup="dialog"]');
+    const dialog = document.createElement('dialog');
+    dialog.className = 'contact-dialog';
+    dialog.setAttribute('aria-labelledby', 'contact-heading');
+    dialog.innerHTML = `
+        <form method="dialog"><button aria-label="${ja ? '閉じる' : 'Close'}">×</button></form>
+        <h2 id="contact-heading"></h2>
+        <span class="contact-address"></span>
+        <button type="button" class="btn btn-primary" aria-live="polite">${ja ? 'アドレスをコピー' : 'Copy email address'}</button>
+        <div role="status"></div>
+        <a target="_blank" rel="noopener noreferrer">${ja ? 'Gmailで作成' : 'Compose in Gmail'}</a>
+        <a>${ja ? 'メールアプリで作成' : 'Open email app'}</a>`;
+    dialog.querySelector('h2').textContent = getText(contact);
+    dialog.querySelector('.contact-address').textContent = address;
+    const [gmail, mail] = dialog.querySelectorAll('a');
+    gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(address);
+    mail.href = contact.url;
+    const copy = dialog.querySelector('.btn');
+    const status = dialog.querySelector('[role="status"]');
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(address);
+            status.textContent = ja ? 'コピーしました' : 'Copied!';
+        } catch {
+            status.textContent = ja ? '上のアドレスを選択してコピーしてください。' : 'Select and copy the address above.';
+        }
+    });
+    container.append(dialog);
+    trigger.addEventListener('click', () => {
+        status.textContent = '';
+        dialog.showModal();
+    });
+}
+
 async function initHome() {
     const { name, subtitle, keywords, cta } = window.homeData.hero;
     const heroName = document.getElementById('hero-name');
@@ -216,6 +256,7 @@ async function initHome() {
         ).join('');
     }
     if (heroCta && cta) {
+        const address = contactAddress(cta.contact?.url);
         heroCta.innerHTML = `
             <a href="${navHref('Summary')}" class="btn btn-primary hover-lift">
                 <i class="fas fa-list-ul"></i> ${getText(cta.summary)}
@@ -223,10 +264,13 @@ async function initHome() {
             <a href="${navHref('Projects')}" class="btn btn-primary hover-lift">
                 <i class="fas fa-briefcase"></i> ${getText(cta.projects)}
             </a>
-            ${cta.contact ? `<a href="${cta.contact.url}" class="btn btn-primary hover-lift" target="_blank" rel="noopener noreferrer">
+            ${address ? `<button type="button" aria-haspopup="dialog" class="btn btn-primary hover-lift">
+                <i class="fas fa-paper-plane"></i> ${getText(cta.contact)}
+            </button>` : cta.contact ? `<a href="${cta.contact.url}" class="btn btn-primary hover-lift" target="_blank" rel="noopener noreferrer">
                 <i class="fas fa-paper-plane"></i> ${getText(cta.contact)}
             </a>` : ''}
         `;
+        if (address) attachContactDialog(heroCta, cta.contact, address);
     }
     if (typeof particlesJS !== 'undefined' && document.getElementById('particles-js')) {
         const rootStyles = getComputedStyle(document.documentElement);

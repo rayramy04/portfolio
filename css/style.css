@@ -1794,3 +1794,39 @@ h3.awards-year {
     height: 45px;
   }
 }
+
+/* Home contact options */
+.contact-dialog {
+  margin: auto;
+  width: min(24rem, 92vw);
+  padding: 2rem 1rem 1.5rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: center;
+}
+.contact-dialog::backdrop { background: rgb(10 25 40 / 55%); }
+.contact-dialog form button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.hero .contact-dialog h2 { color: inherit; font-size: 1.15rem; margin: 0 1rem; }
+.contact-address {
+  display: block;
+  margin: 1rem 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.hero-cta .contact-dialog .btn-primary { background: var(--primary-color); }
+.contact-dialog [role="status"] { min-height: 1.6em; font-size: .9rem; }
+.contact-dialog a { display: block; padding: .5rem; color: var(--primary-color); text-decoration: underline; }
