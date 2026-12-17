@@ -32,7 +32,7 @@ window.homeData = {
             contact: {
                 en: 'Contact / Work Inquiries',
                 ja: 'お問い合わせ・お仕事のご相談',
-                url: 'https://ray-globallife.com/contact/',
+                url: 'mailto:hello@rayrepo.com',
             },
         },
     },

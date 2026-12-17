@@ -61,7 +61,8 @@ function generateMetaTags(pageName, pageConfig) {
         : `${seoConfig.baseUrl}${pageName}.html`;
     const ogImageUrl = `${seoConfig.baseUrl}${pageConfig.ogImage}`;
 
-    return `    <!-- Open Graph / Facebook -->
+    return `    <link rel="canonical" href="${pageUrl}">
+    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="${pageUrl}">
     <meta property="og:title" content="${pageConfig.title}">
@@ -69,7 +70,7 @@ function generateMetaTags(pageName, pageConfig) {
     <meta property="og:image" content="${ogImageUrl}">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:card" content="summary">
     <meta property="twitter:url" content="${pageUrl}">
     <meta property="twitter:title" content="${pageConfig.title}">
     <meta property="twitter:description" content="${pageConfig.metaDescription}">

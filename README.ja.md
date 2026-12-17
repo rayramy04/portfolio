@@ -9,7 +9,7 @@
 
 バニラHTML、CSS、JavaScriptで構築された、シンプルでレスポンシブな**日英バイリンガル対応**のポートフォリオテンプレートです。自由にフォーク、カスタマイズ、デプロイできます。
 
-**[🌟 デモサイト](https://rayramy04.github.io/portfolio/)**
+**[🌟 デモサイト](https://rayrepo.com/)**
 
 ![Portfolio Preview](assets/og-image.jpg)
 

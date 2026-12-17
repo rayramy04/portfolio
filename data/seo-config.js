@@ -6,7 +6,7 @@
 
 const seoConfig = {
     // Basic site information
-    baseUrl: 'https://rayramy04.github.io/portfolio/',
+    baseUrl: 'https://rayrepo.com/',
     author: 'Ray',
     siteName: "Ray's Portfolio",
 
@@ -71,8 +71,8 @@ const seoConfig = {
             jobTitle: 'Computer Science & Data Science Student',
             description:
                 'Computer Science & Data Science student at Monash University Malaysia with expertise in AI, full-stack development, and research.',
-            url: 'https://rayramy04.github.io/portfolio/',
-            image: 'https://rayramy04.github.io/portfolio/assets/profile.jpg',
+            url: 'https://rayrepo.com/',
+            image: 'https://rayrepo.com/assets/profile.jpg',
             sameAs: [
                 'https://github.com/rayramy04',
                 'https://x.com/rayramy04',
@@ -102,7 +102,7 @@ const seoConfig = {
             name: "Ray's Portfolio",
             description:
                 'Portfolio website showcasing computer science and data science projects, AI applications, and professional experience.',
-            url: 'https://rayramy04.github.io/portfolio/',
+            url: 'https://rayrepo.com/',
             author: {
                 '@type': 'Person',
                 name: 'Ray',

@@ -214,8 +214,8 @@ window.summaryData = {
         },
         {
             name: 'Contact',
-            url: 'https://ray-globallife.com/contact/',
-            username: 'Contact Form',
+            url: 'mailto:hello@rayrepo.com',
+            username: 'hello@rayrepo.com',
             title: {
                 en: 'Contact / Work Inquiries',
                 ja: 'お問い合わせ・お仕事のご相談',

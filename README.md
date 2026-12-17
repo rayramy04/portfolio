@@ -9,7 +9,7 @@
 
 A clean, responsive, and **bilingual** portfolio template built with vanilla HTML, CSS, and JavaScript. Free to fork, customize, and deploy.
 
-**[🌟 Live Demo](https://rayramy04.github.io/portfolio/)**
+**[🌟 Live Demo](https://rayrepo.com/)**
 
 ![Portfolio Preview](assets/og-image.jpg)
 

@@ -21,4 +21,4 @@ Allow: /data/
 Crawl-delay: 1
 
 # Sitemap location
-Sitemap: https://rayramy04.github.io/portfolio/sitemap.xml
+Sitemap: https://rayrepo.com/sitemap.xml

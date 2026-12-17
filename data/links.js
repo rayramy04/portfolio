@@ -11,10 +11,10 @@ window.linksData = {
         },
         {
             title: {
-                en: 'Contact / Work Inquiries',
-                ja: 'お問い合わせ・お仕事のご相談',
+                en: 'hello@rayrepo.com',
+                ja: 'hello@rayrepo.com',
             },
-            url: 'https://ray-globallife.com/contact/',
+            url: 'mailto:hello@rayrepo.com',
             icon: 'fas fa-paper-plane',
         },
     ],
