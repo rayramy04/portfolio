@@ -670,7 +670,7 @@ async function initSummary() {
     const header = document.getElementById('summary-header');
     if (header) {
         header.innerHTML = `
-            <img src="${summaryData.intro.photo}" alt="${summaryData.intro.name}'s photo" class="summary-photo">
+            <div class="summary-photo"><img src="${summaryData.intro.photo}" alt="${summaryData.intro.name}'s photo"></div>
             <div class="summary-intro">
                 <h1>${summaryData.intro.name}</h1>
                 <p><strong>${lang === 'ja' ? '年齢' : 'Age'}:</strong> ${summaryData.intro.age}</p>
