@@ -254,6 +254,11 @@ function generatePage(pageName, lang) {
     template = template.replaceAll('{{MAIN_CONTENT}}', content);
     template = template.replaceAll('{{SCRIPTS}}', pageScripts[pageName]);
 
+    const support = seoConfig.supportLink;
+    template = template.replace('{{SUPPORT_LINK}}', () => support?.url
+        ? ` ・ <a href="${support.url}" target="_blank" rel="noopener noreferrer" style="color:inherit">${support.label}</a>`
+        : '');
+
     template = template.replace('{{NAVIGATION}}', () => menu);
 
     // Keep a regional code such as en-US when it already matches the page language.

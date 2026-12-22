@@ -15,6 +15,8 @@ const seoConfig = {
     },
     author: 'Ray',
     siteName: "Ray's Portfolio",
+    // Optional footer link for tips. Replace with your own, or delete to hide it.
+    supportLink: { url: 'https://buymeacoffee.com/rayrepo', label: '☕ Buy me a coffee' },
 
     // Page-specific SEO settings
     pages: {
