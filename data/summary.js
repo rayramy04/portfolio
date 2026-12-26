@@ -29,8 +29,8 @@ window.summaryData = {
                 ja: '情報学部 コンピュータサイエンス・データサイエンス学士課程',
             },
             details: {
-                en: 'GPA 3.9, Merit Scholarship',
-                ja: 'GPA 3.9・奨学金受給',
+                en: 'GPA 3.95, Merit Scholarship',
+                ja: 'GPA 3.95・奨学金受給',
             },
         },
         {

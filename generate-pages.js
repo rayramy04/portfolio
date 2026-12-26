@@ -15,7 +15,7 @@ const pages = ['index', 'summary', 'about', 'cv', 'projects', 'links'];
 // Define required scripts for each page
 const pageScripts = {
     index: `    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script async id="particles-library" src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <script src="js/utils/dom-helpers.js"></script>
     <script src="js/utils/html-generator.js"></script>
     <script src="js/utils/data-populator.js"></script>
@@ -237,8 +237,42 @@ function generatePage(pageName, lang) {
     let template = fs.readFileSync(templatePath, 'utf8');
     let content = fs.readFileSync(contentPath, 'utf8');
 
+    const text = value => escapeHtml(value?.[lang] ?? value?.en ?? value);
+    if (pageName === 'index') {
+        const { hero } = loadBrowserData('./data/home.js', { commonData }).homeData;
+        const buttons = ['summary', 'projects'].map(key =>
+            '<a class="btn btn-primary hover-lift" href="' + key + '.html">' + text(hero.cta[key]) + '</a>');
+        content = content
+            .replace('id="hero-name">', () => 'id="hero-name">' + text(hero.name))
+            .replace('id="hero-title">', () => 'id="hero-title">' + text(hero.subtitle))
+            .replace('id="keywords-list">', () => 'id="keywords-list">' +
+                hero.keywords.map(item => '<li class="keyword-item">' + text(item) + '</li>').join(''))
+            .replace('id="hero-cta">', () => 'id="hero-cta">' + buttons.join(' '));
+    }
+
     if (pageName === 'projects') {
         content = renderProjectFilters(content);
+    }
+
+    // Keep both home-page destinations useful when scripting is disabled.
+    if (pageName === 'summary' || pageName === 'projects') {
+        let fallback;
+        if (pageName === 'summary') {
+            const { summaryData: data } = loadBrowserData('./data/summary.js', { commonData });
+            const achievements = data.topAchievements.map(item =>
+                `<li>${text(item.date)} — ${text(item)}</li>`).join('');
+            fallback = `<h1>${text(data.intro.name)}</h1><p>${text(data.aboutMe)}</p><ul>${achievements}</ul>`;
+        } else {
+            const { projectsData } = loadBrowserData('./data/projects.js', { commonData });
+            fallback = '<h1>Projects</h1>' + (projectsData || []).map(project => {
+                const links = [[project.githubUrl, 'GitHub'], [project.liveUrl, 'Live Demo']]
+                    .filter(([url]) => url && /^(https:\/\/|[\w-]+\.html$)/.test(url))
+                    .map(([url, label]) => `<a href="${escapeHtml(url)}">${label}</a>`).join(' · ');
+                return `<h2>${text(project.name)}</h2><p>${text(project.description)}</p>${links}`;
+            }).join('\n');
+        }
+        content = content.replace(/<main[^>]*>/, tag =>
+            tag + '<noscript>' + fallback + '</noscript>');
     }
 
     // Generate meta tags

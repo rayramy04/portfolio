@@ -41,13 +41,31 @@ class PageBase {
         const navToggle = document.getElementById('nav-toggle');
         const navMenu = document.getElementById('nav-menu');
         if (navToggle && navMenu) {
+            const navbar = navToggle.closest('nav');
             const setOpen = open => {
                 navMenu.classList.toggle('active', open);
                 navToggle.classList.toggle('active', open);
                 navToggle.setAttribute('aria-expanded', String(open));
+                if (open) navMenu.querySelector('a')?.focus({ preventScroll: true });
             };
             navToggle.addEventListener('click', () => setOpen(!navMenu.classList.contains('active')));
-            // Browsers restore the page as it was left, so Back would show the menu still open
+            navbar.addEventListener('keydown', event => {
+                if (!navMenu.classList.contains('active')) return;
+                if (event.key === 'Escape') {
+                    setOpen(false);
+                    navToggle.focus();
+                } else if (event.key === 'Tab') {
+                    const first = navbar.querySelector('a');
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+                        navToggle.focus();
+                    } else if (!event.shiftKey && document.activeElement === navToggle) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                }
+            });
+            window.matchMedia('(max-width: 768px)').addEventListener('change', () => setOpen(false));
             window.addEventListener('pagehide', () => setOpen(false));
         }
     }

@@ -792,6 +792,7 @@ h3 {
   }
 
   .nav-menu.active {
+    transition-property: left;
     left: 0;
     visibility: visible;
   }
@@ -829,6 +830,7 @@ h3 {
   }
 
   .nav-menu.active ~ .lang-switch {
+    transition-property: left;
     left: 0;
     visibility: visible;
   }

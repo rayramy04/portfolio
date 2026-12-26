@@ -288,7 +288,8 @@ async function initHome() {
         `;
         if (address) attachContactDialog(heroCta, cta.contact, address);
     }
-    if (typeof particlesJS !== 'undefined' && document.getElementById('particles-js')) {
+    function startParticles() {
+        if (!document.getElementById('particles-js') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const rootStyles = getComputedStyle(document.documentElement);
         const primaryColor = rootStyles.getPropertyValue('--primary-color').trim();
         const primaryLight = rootStyles.getPropertyValue('--color-primary-light').trim();
@@ -311,10 +312,8 @@ async function initHome() {
             retina_detect: true
         });
     }
-    setTimeout(() => {
-        const heroContent = document.querySelector('.hero-content');
-        if (heroContent) heroContent.classList.add('loaded');
-    }, 100);
+    if (typeof particlesJS === 'function') startParticles();
+    else document.getElementById('particles-library')?.addEventListener('load', startParticles, { once: true });
 }
 
 async function initAbout() {
@@ -894,7 +893,8 @@ function generateStars(level) {
 async function checkFileExists(url) {
     try {
         const response = await fetch(url, { method: 'HEAD' });
-        return response.ok;
+        // A host can serve the PDF while declining HEAD requests.
+        return response.ok || response.status === 405 || response.status === 501;
     } catch (error) {
         return false;
     }

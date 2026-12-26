@@ -611,3 +611,55 @@ test('structured data follows the page language and keeps older plain strings', 
         '{"@type":"Person","name":"A","jobTitle":"学生","sameAs":["https://example.com/"]}');
     assert.equal(loadPageScript('en').localizeStructuredData(data).jobTitle, 'Student');
 });
+
+test('home, summary and projects expose content before JavaScript runs', () => {
+    const html = page => fs.readFileSync(path.join(ROOT, page + '.html'), 'utf8');
+    assert.match(html('index'), /id="hero-name">[^<]+<\/h1>/);
+    assert.match(html('index'), /id="hero-cta">.*summary\.html.*projects\.html/);
+    assert.match(html('summary'), /<noscript>[\s\S]*<li>[^<]+<\/li>/);
+    assert.match(html('projects'), /<noscript>[\s\S]*<a href="https:/);
+});
+
+test('mobile menu focuses the first link, wraps Tab and closes on Escape', () => {
+    const listeners = {};
+    const menu = { classList: { toggle: (_, value) => menu.open = value, contains: () => menu.open },
+        querySelector: () => link };
+    const navbar = { addEventListener: (key, fn) => listeners[key] = fn, querySelector: () => logo };
+    const toggle = { ...navbar, closest: () => navbar, classList: { toggle() {} },
+        setAttribute: (key, value) => toggle[key] = value };
+    const document = { querySelectorAll: () => [], getElementById: id => id === 'nav-menu' ? menu : toggle };
+    const logo = {}, link = {};
+    for (const el of [logo, link, toggle]) el.focus = () => document.activeElement = el;
+    const window = { location: { pathname: '/' }, addEventListener() {}, matchMedia: () => ({ addEventListener() {} }) };
+    const source = fs.readFileSync(path.join(ROOT, 'js/utils/dom-helpers.js'), 'utf8');
+    vm.runInNewContext(source + '\nnew PageBase().initializeNavigation()', { document, window });
+    listeners.click();
+    assert.equal(document.activeElement, link);
+    assert.equal(toggle['aria-expanded'], 'true');
+    toggle.focus();
+    listeners.keydown({ key: 'Tab', preventDefault() {} });
+    assert.equal(document.activeElement, logo);
+    listeners.keydown({ key: 'Escape' });
+    assert.equal(document.activeElement, toggle);
+    assert.equal(toggle['aria-expanded'], 'false');
+});
+
+test('PDF downloads tolerate servers rejecting HEAD, but hide missing files', async () => {
+    const ctx = loadPageScript('en');
+    for (const status of [405, 501, 404]) {
+        ctx.fetch = async () => ({ ok: false, status });
+        assert.equal(await ctx.checkFileExists('test.pdf'), status !== 404);
+    }
+});
+
+test('current GPA agrees across CV, summary and both languages', () => {
+    const cv = loadData('cv').cvData.education[0].description;
+    const summary = loadData('summary').summaryData.education[0].details;
+    const grades = [cv.en, cv.ja, summary.en, summary.ja].map(text => text.match(/GPA ([\d.]+)/)?.[1]);
+    assert.equal(new Set(grades).size, 1);
+});
+
+test('mobile menu does not animate visibility while moving keyboard focus', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+    assert.match(css, /\.nav-menu\.active\s*\{[^}]*transition-property: left;[^}]*visibility: visible;/);
+});
