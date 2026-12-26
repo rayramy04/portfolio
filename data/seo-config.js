@@ -91,7 +91,6 @@ const seoConfig = {
             metaKeywords: 'privacy policy, Ray',
             ogImage: 'assets/profile.jpg',
             ja: {
-                title: 'プライバシーポリシー | Ray',
                 metaDescription: 'このサイトのアクセス解析、外部コンテンツ、お問い合わせに関する情報の取り扱いについて。',
             },
         },

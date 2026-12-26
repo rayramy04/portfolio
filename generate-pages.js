@@ -243,7 +243,6 @@ function generatePage(pageName, lang) {
     let content = fs.readFileSync(contentPath, 'utf8');
 
     const text = value => escapeHtml(value?.[lang] ?? value?.en ?? value);
-    template = template.replace('{{PRIVACY_LABEL}}', lang === 'ja' ? 'プライバシーポリシー' : 'Privacy Policy');
     if (pageName === 'privacy') {
         content = content.replace(/[ \t]*<!-- (en|ja) -->([\s\S]*?)<!-- end -->/g,
             (_, code, body) => code === lang ? "            " + body : '')
