@@ -11,6 +11,20 @@ window.projectCategories = [
 window.projectsData = [
     {
         name: {
+            en: 'Ray Music Lab',
+            ja: 'Ray Music Lab',
+        },
+        description: {
+            en: 'A collection of 150+ arrangements, mostly for piano, and handy music tools',
+            ja: 'ピアノ譜を中心に150点以上の楽譜と便利な音楽ツールをまとめたサイト',
+        },
+        categories: ['Content & Media', 'Tools & Templates'],
+        githubUrl: null,
+        liveUrl: 'https://music.rayrepo.com/',
+        image: 'assets/projects/ray-music-lab.webp',
+    },
+    {
+        name: {
             en: 'Engineer Love',
             ja: 'エンジニア恋愛',
         },
