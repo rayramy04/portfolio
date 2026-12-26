@@ -339,6 +339,20 @@ h3 {
 }
 
 /* ===== UNIFIED TEXT SYSTEM ===== */
+.privacy {
+  max-width: 44rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.privacy p + p {
+  margin-top: 1.25rem;
+}
+
+.privacy h1 {
+  font-size: clamp(1.35rem, 5vw, 2rem);
+}
+
 .page-title {
   font-size: var(--fs-4xl);
   color: var(--text-primary);

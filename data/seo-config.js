@@ -85,6 +85,16 @@ const seoConfig = {
                 'Ray, projects, AI, machine learning, web development, Python, JavaScript, full-stack development, data analysis',
             ogImage: 'assets/og-image.jpg',
         },
+        privacy: {
+            title: "Privacy Policy - Ray's Portfolio",
+            metaDescription: "How this portfolio handles visits, external resources and email inquiries.",
+            metaKeywords: 'privacy policy, Ray',
+            ogImage: 'assets/profile.jpg',
+            ja: {
+                title: 'プライバシーポリシー | Ray',
+                metaDescription: 'このサイトのアクセス解析、外部コンテンツ、お問い合わせに関する情報の取り扱いについて。',
+            },
+        },
         links: {
             title: "Links - Ray's Portfolio",
             metaDescription:

@@ -11,7 +11,7 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const PERIOD = /^\d{4}\.\d{2} - (\d{4}\.\d{2}|Present)$/;
-const GENERATED_PAGES = ['index', 'summary', 'about', 'cv', 'projects', 'links'];
+const GENERATED_PAGES = ['index', 'summary', 'about', 'cv', 'projects', 'links', 'privacy'];
 const BOTH = { current: 'en', available: ['en', 'ja'] };
 
 function loadData(name) {

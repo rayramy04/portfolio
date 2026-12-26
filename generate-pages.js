@@ -7,7 +7,7 @@ const path = require('path');
 // All SEO settings are now centralized in data/seo-config.js
 const seoConfig = require('./data/seo-config.js');
 
-const pages = ['index', 'summary', 'about', 'cv', 'projects', 'links'];
+const pages = ['index', 'summary', 'about', 'cv', 'projects', 'links', 'privacy'];
 
 // ==========================================
 // SCRIPT CONFIGURATIONS
@@ -45,6 +45,11 @@ const pageScripts = {
     <script src="js/utils/data-populator.js"></script>
     <script src="data/common.js"></script>
     <script src="data/projects.js"></script>
+    <script src="js/pages-unified.js"></script>`,
+    privacy: `    <script src="js/utils/dom-helpers.js"></script>
+    <script src="js/utils/html-generator.js"></script>
+    <script src="js/utils/data-populator.js"></script>
+    <script src="data/common.js"></script>
     <script src="js/pages-unified.js"></script>`,
     links: `    <script src="js/utils/dom-helpers.js"></script>
     <script src="js/utils/html-generator.js"></script>
@@ -238,6 +243,12 @@ function generatePage(pageName, lang) {
     let content = fs.readFileSync(contentPath, 'utf8');
 
     const text = value => escapeHtml(value?.[lang] ?? value?.en ?? value);
+    template = template.replace('{{PRIVACY_LABEL}}', lang === 'ja' ? 'プライバシーポリシー' : 'Privacy Policy');
+    if (pageName === 'privacy') {
+        content = content.replace(/[ \t]*<!-- (en|ja) -->([\s\S]*?)<!-- end -->/g,
+            (_, code, body) => code === lang ? "            " + body : '')
+            .replaceAll('{{EMAIL}}', escapeHtml(commonData.profile.email));
+    }
     if (pageName === 'index') {
         const { hero } = loadBrowserData('./data/home.js', { commonData }).homeData;
         const buttons = ['summary', 'projects'].map(key =>
@@ -326,6 +337,7 @@ function generateSitemap() {
         { name: 'about', priority: '0.8', changefreq: 'monthly' },
         { name: 'cv', priority: '0.9', changefreq: 'monthly' },
         { name: 'projects', priority: '0.9', changefreq: 'weekly' },
+        { name: 'privacy', priority: '0.3', changefreq: 'yearly' },
         { name: 'links', priority: '0.7', changefreq: 'monthly' }
     ];
 
