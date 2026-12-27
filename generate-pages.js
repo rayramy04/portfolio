@@ -396,6 +396,12 @@ generateSitemap();
 if (process.argv.includes('--pages')) {
     const out = path.join(__dirname, '_site');
     fs.mkdirSync(out);
+    const publisher = process.env.GITHUB_REPOSITORY === 'rayramy04/portfolio'
+        && new URL(seoConfig.baseUrl).origin === 'https://rayrepo.com'
+        ? 'pub-5258473959686495' : null;
+    if (publisher) {
+        fs.writeFileSync(path.join(out, 'ads.txt'), `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`);
+    }
     const analytics = seoConfig.analytics;
     const track = analytics?.repository && analytics.repository === process.env.GITHUB_REPOSITORY
         && analytics.origin === new URL(seoConfig.baseUrl).origin && analytics.token;
@@ -404,9 +410,8 @@ if (process.argv.includes('--pages')) {
         fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
         let html = fs.readFileSync(path.join(__dirname, file), 'utf8');
         // Verify ownership only on Ray's production homepage. No ad script.
-        if (file === 'index.html' && process.env.GITHUB_REPOSITORY === 'rayramy04/portfolio'
-            && new URL(seoConfig.baseUrl).origin === 'https://rayrepo.com') {
-            html = html.replace('</head>', '    <meta name="google-adsense-account" content="ca-pub-5258473959686495">\n</head>');
+        if (file === 'index.html' && publisher) {
+            html = html.replace('</head>', `    <meta name="google-adsense-account" content="ca-${publisher}">\n</head>`);
         }
         if (track && !(file.endsWith('links.html') && externalLinks)) {
             const config = escapeHtml(JSON.stringify({ token: analytics.token }));
