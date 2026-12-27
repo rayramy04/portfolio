@@ -23,6 +23,13 @@ A clean, responsive, and **bilingual** portfolio template built with vanilla HTM
 
 ## Quick Start
 
+**Before publishing a fork or clone**, check the footer. The default Buy Me a Coffee link sends tips to Ray, and the Privacy Policy describes rayrepo.com.
+
+- **Buy Me a Coffee** — In [data/seo-config.js](data/seo-config.js), replace `supportLink.url` with your own URL and adjust `supportLink.label`. Delete the entire `supportLink` property to hide the link.
+- **Privacy Policy** — Set `profile.email` in [data/common.js](data/common.js) to a public contact address. Keep `{{EMAIL}}` in [content/privacy-content.html](content/privacy-content.html) and edit both the English and Japanese text to reflect your hosting, analytics, external resources and handling of inquiries. Changing `analytics` does not update the text. Remove the Cloudflare Web Analytics statement if you don’t use it.
+
+Run `node generate-pages.js` and check both footers and the contact links in `privacy.html` and `ja/privacy.html`. Check again after upstream syncs, since `sync-template.sh` does not protect edits to the policy text.
+
 ```bash
 # 1. Fork this repository on GitHub
 
@@ -39,6 +46,7 @@ vim data/about.js         # Your story and values
 vim data/summary.js       # Quick overview/summary
 vim data/cv.js            # Experience and skills
 vim data/projects.js      # Your projects
+vim content/privacy-content.html
 
 # 4. Regenerate HTML pages
 node generate-pages.js
@@ -103,7 +111,7 @@ In `data/common.js`, change the `href` of the navigation item with `id: 'links'`
 
 Cloudflare Web Analytics is added only to the Pages build when the repository and site origin match `data/seo-config.js`. Remove the analytics block or supply your own settings when forking. Everything in assets, css, js, data and resume is public.
 
-Set `profile.email` once for Home, Summary and Links. The CV checks the PDF paths on its download buttons in `content/cv-content.html`.
+Set `profile.email` once for Home, Summary, Links and Privacy Policy. The CV checks the PDF paths on its download buttons in `content/cv-content.html`.
 
 ### Languages and URLs
 

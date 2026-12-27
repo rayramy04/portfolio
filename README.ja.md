@@ -23,6 +23,13 @@
 
 ## クイックスタート
 
+**自分のサイトを公開する前に、フッターの設定を確認してください。** 初期設定では、Buy Me a Coffeeの支援先はRayです。Privacy Policyにもrayrepo.comの運用内容が書かれています。
+
+- **Buy Me a Coffee** — [data/seo-config.js](data/seo-config.js) の `supportLink.url` を自分の支援ページのURLに変更します。表示名は `supportLink.label` で変更できます。リンクを表示しない場合は、`supportLink` の項目ごと削除してください。
+- **Privacy Policy** — [data/common.js](data/common.js) の `profile.email` に公開用のメールアドレスを設定します。[content/privacy-content.html](content/privacy-content.html) の `{{EMAIL}}` はそのまま残し、サイトの配信方法、アクセス解析、外部コンテンツ、問い合わせ時の個人情報の扱いに合わせて日英両方の本文を書き換えてください。`analytics` の設定を変更しても本文は変わりません。Cloudflare Web Analyticsを使わない場合は、該当する記述を削除してください。
+
+`node generate-pages.js` を実行し、`privacy.html` と `ja/privacy.html` でフッターのリンク先と連絡先を確認します。`sync-template.sh` では本文の変更が保護されないため、テンプレートの更新後にも確認してください。
+
 ```bash
 # 1. GitHubでこのリポジトリをフォーク
 
@@ -39,6 +46,7 @@ vim data/about.js         # 自己紹介と価値観
 vim data/summary.js       # 簡易サマリー
 vim data/cv.js            # 経歴とスキル
 vim data/projects.js      # プロジェクト
+vim content/privacy-content.html
 
 # 4. HTMLページを再生成
 node generate-pages.js
@@ -105,7 +113,7 @@ git add . && git commit -m "ポートフォリオ内容を更新" && git push
 
 Cloudflare Web Analyticsは、リポジトリ名とサイトのオリジンが `data/seo-config.js` の設定と一致する場合のみPages公開時に追加します。フォーク時はanalytics設定を削除するか、自分の設定に変更してください。assets、css、js、data、resume内は公開対象です。
 
-Home、Summary、Linksの連絡先は同じファイルの `profile.email` で変更します。CVの履歴書は `content/cv-content.html` のボタンのリンク先を使ってファイルの有無を確認します。
+Home、Summary、Links、Privacy Policyの連絡先は `data/common.js` の `profile.email` で変更します。CVの履歴書は `content/cv-content.html` のボタンのリンク先を使ってファイルの有無を確認します。
 
 ### 言語とURL
 

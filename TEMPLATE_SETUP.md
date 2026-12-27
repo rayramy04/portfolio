@@ -39,12 +39,15 @@ chmod +x .git/hooks/post-merge
 
 ### 3. Customize Your Content
 
+Before deploying, follow the [footer and privacy checks in the Quick Start](README.md#quick-start). Replace or remove Ray’s Buy Me a Coffee link, set your contact email and adapt the policy in both languages.
+
 ```bash
 vim data/seo-config.js    # Your name, URLs, meta tags
 vim data/common.js        # Social links, settings
 vim data/about.js         # Your story
 vim data/cv.js            # Experience and skills
 vim data/projects.js      # Your projects
+vim content/privacy-content.html
 vim css/palette.css       # Brand colors
 ```
 
