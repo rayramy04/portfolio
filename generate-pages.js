@@ -403,6 +403,11 @@ if (process.argv.includes('--pages')) {
     for (const file of files) {
         fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
         let html = fs.readFileSync(path.join(__dirname, file), 'utf8');
+        // Verify ownership only on Ray's production homepage. No ad script.
+        if (file === 'index.html' && process.env.GITHUB_REPOSITORY === 'rayramy04/portfolio'
+            && new URL(seoConfig.baseUrl).origin === 'https://rayrepo.com') {
+            html = html.replace('</head>', '    <meta name="google-adsense-account" content="ca-pub-5258473959686495">\n</head>');
+        }
         if (track && !(file.endsWith('links.html') && externalLinks)) {
             const config = escapeHtml(JSON.stringify({ token: analytics.token }));
             const beacon = `    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${config}"></script>`;
