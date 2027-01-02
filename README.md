@@ -76,6 +76,10 @@ git add . && git commit -m "Update portfolio content" && git push
 | `assets/**` | Replace with your images |
 | `resume/**` | Add `resume-en.pdf` and `resume-ja.pdf` (optional) |
 
+### Updating public resumes
+
+Replace the relevant PDF in `portfolio` at `resume/resume-ja.pdf` (Japanese) or `resume/resume-en.pdf` (English). Check that the contents are safe to publish, then deploy the portfolio. `linkcard` links directly to the [Japanese PDF](https://rayrepo.com/resume/resume-ja.pdf) and [English PDF](https://rayrepo.com/resume/resume-en.pdf). No LinkCard copy or redeploy is needed.
+
 ### Bilingual Content Format
 
 All data files support bilingual objects:

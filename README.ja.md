@@ -76,6 +76,10 @@ git add . && git commit -m "ポートフォリオ内容を更新" && git push
 | `assets/**` | 画像を差し替え |
 | `resume/**` | `resume-ja.pdf` と `resume-en.pdf` を追加（任意） |
 
+### 公開用の履歴書を更新する
+
+「portfolio」の `resume/resume-ja.pdf`（日本語）と `resume/resume-en.pdf`（英語）のうち、更新するファイルを同名で差し替えます。公開してよい内容か確認し、ポートフォリオをデプロイしてください。「linkcard」は [日本語版](https://rayrepo.com/resume/resume-ja.pdf) と [英語版](https://rayrepo.com/resume/resume-en.pdf) を直接参照するため、LinkCardへのコピーや再デプロイは不要です。
+
 ### バイリンガルコンテンツの形式
 
 すべてのデータファイルはバイリンガルオブジェクトに対応：
