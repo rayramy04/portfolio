@@ -437,7 +437,7 @@ window.cvData = {
                 ja: 'モナッシュ大学マレーシア校',
             },
             amount: 'MYR 10,000',
-            date: '2024 - 2026',
+            date: '2024 - 2027',
             description: {
                 en: 'Merit scholarship - MYR 5,000 per semester (semi-annually)',
                 ja: '成績優秀者奨学金・1セメスター（半年）ごとにMYR5000支給',
